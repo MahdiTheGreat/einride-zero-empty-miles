@@ -1,5 +1,7 @@
 # Zero Empty Miles — Backhaul Copilot
 
+link to video demo of the fully-functioning prototype: https://drive.google.com/file/d/1IDXESm2vOQAzruXRkkDMlWCzC7bDxfQ-/view?usp=sharing
+
 ## Executive Summary
 
 Every Einride electric truck completing a Gothenburg-to-Stockholm delivery drives **471 km back empty** — wasting energy, capacity, and generating unnecessary emissions. **Zero Empty Miles** is a full-stack platform that automatically discovers, scores, and ranks backhaul opportunities along the return corridor, turning empty miles into revenue miles.
