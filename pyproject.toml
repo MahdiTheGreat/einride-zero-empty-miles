@@ -1,0 +1,20 @@
+[project]
+name = "einride-zero-empty-miles"
+version = "0.1.0"
+description = "Analysis project for empty miles ranking metrics"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0.0",
+  "ruff>=0.6.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = false
