@@ -568,14 +568,12 @@ export const companies: Company[] = CSV.map((row) => {
   });
 
   const enrich = ENRICH[row.id];
-  const fitScore = scoreToFit(rank.final_score, rank.priority);
-
   return {
     id: row.id,
     name: row.name,
     city: row.city,
     industry: enrich.industry,
-    fitScore,
+    fitScore: Math.round(rank.final_score),
     confidence: confidenceFor(rank.priority),
     tags: enrich.tags,
     shortDescription: enrich.shortDescription,

@@ -6,13 +6,18 @@ import { CORRIDOR_LINE, CORRIDOR_POLYGON, STOCKHOLM, GOTHENBURG } from "@/data/w
 import { useTheme } from "@/hooks/use-theme";
 
 // Patch: react-leaflet + React 19 strict mode causes "Map container is already initialized"
-// because React reuses the DOM element on remount. We patch _initContainer to tolerate this.
+// because React reuses the DOM element on remount. We must clear ALL Leaflet-tracked state
+// on the container, including event listener bookkeeping, so the new instance can fully
+// reinitialize (including drag handlers).
 const origInitContainer = (L.Map.prototype as any)._initContainer;
 (L.Map.prototype as any)._initContainer = function (id: any) {
   const container = typeof id === "string" ? document.getElementById(id) : id;
   if (container && (container as any)._leaflet_id) {
-    // Already initialized — clear the old state so Leaflet can reinitialize
     delete (container as any)._leaflet_id;
+    // Remove Leaflet's internal DOM-event bookkeeping so new instance can re-bindall
+    // handlers (drag, scroll-zoom, etc.) cleanly.
+    delete (container as any)._leaflet_events;
+    delete (container as any)._leaflet_events_count;
   }
   return origInitContainer.call(this, id);
 };

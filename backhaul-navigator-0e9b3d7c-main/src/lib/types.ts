@@ -167,7 +167,7 @@ export function candidateToCompany(c: Candidate): Company {
     name: c.name,
     city: c.city || "Unknown",
     industry: c.industry || "Unknown",
-    fitScore: c.fit_score,
+    fitScore: Math.round(c.rank.final_score),
     confidence: classifyConfidence(c.rank.priority),
     tags: generateTags(c),
     shortDescription: generateShortDescription(c),
