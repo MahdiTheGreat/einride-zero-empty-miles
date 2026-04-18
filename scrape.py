@@ -1,0 +1,909 @@
+#!/usr/bin/env python3
+"""Backhaul candidate scraper for Einride Gothenburg-Stockholm corridor.
+
+Scrapes industrial/warehouse facilities along the E20 corridor from OSM,
+enriches with Swedish company data from ABPI.se, computes route detours
+via OSRM, and outputs a scored candidate CSV.
+
+Usage:
+    uv run python scrape.py              # Full pipeline
+    uv run python scrape.py --dry-run    # Seed list + OSRM only (no Overpass/ABPI)
+"""
+
+import argparse
+import csv
+import json
+import logging
+import math
+import time
+
+import requests
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+log = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Constants
+# ---------------------------------------------------------------------------
+
+GOTHENBURG_LON, GOTHENBURG_LAT = 11.970, 57.706
+STOCKHOLM_LON, STOCKHOLM_LAT = 18.065, 59.333
+
+OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+ABPI_BASE = "https://abpi.se/api/v1"
+NOMINATIM_URL = "https://nominatim.openstreetmap.org"
+OSRM_BASE = "http://router.project-osrm.org/route/v1/driving"
+
+BBOX = "55.5,11.5,59.5,18.5"  # south,west,north,east
+
+USER_AGENT = "einride-backhaul-scraper/0.1 (hackathon project)"
+
+CSV_COLUMNS = [
+    "company_name",
+    "org_number",
+    "address",
+    "city",
+    "postcode",
+    "lat",
+    "lon",
+    "sni_code",
+    "sni_activity",
+    "sni_weight",
+    "facility_type",
+    "facility_area_m2",
+    "detour_min",
+    "freight_type",
+    "compatible",
+    "source",
+]
+
+SEED_COMPANIES = [
+    {
+        "company_name": "DB Schenker terminal",
+        "city": "Jönköping",
+        "lat": 57.74,
+        "lon": 14.20,
+        "sni_code": "52.10",
+        "facility_type": "3pl",
+        "freight_type": "dry_van",
+    },
+    {
+        "company_name": "Catena Ingelsta",
+        "city": "Norrköping",
+        "lat": 58.57,
+        "lon": 16.15,
+        "sni_code": "52.10",
+        "facility_type": "3pl",
+        "freight_type": "dry_van",
+    },
+    {
+        "company_name": "Apotea DC",
+        "city": "Morgongåva",
+        "lat": 59.97,
+        "lon": 16.97,
+        "sni_code": "46.46",
+        "facility_type": "warehouse",
+        "freight_type": "dry_van",
+    },
+    {
+        "company_name": "Volvo Cars logistics",
+        "city": "Gothenburg",
+        "lat": 57.72,
+        "lon": 11.97,
+        "sni_code": "29.10",
+        "facility_type": "manufacture",
+        "freight_type": "dry_van",
+    },
+    {
+        "company_name": "Scania parts",
+        "city": "Södertälje",
+        "lat": 59.19,
+        "lon": 17.63,
+        "sni_code": "29.10",
+        "facility_type": "manufacture",
+        "freight_type": "dry_van",
+    },
+    {
+        "company_name": "IKEA supply DC",
+        "city": "Eskilstuna",
+        "lat": 59.36,
+        "lon": 16.48,
+        "sni_code": "46.49",
+        "facility_type": "warehouse",
+        "freight_type": "dry_van",
+    },
+    {
+        "company_name": "Elgiganten DC",
+        "city": "Jönköping",
+        "lat": 57.78,
+        "lon": 14.16,
+        "sni_code": "46.43",
+        "facility_type": "warehouse",
+        "freight_type": "dry_van",
+    },
+]
+
+GENERIC_NAMES = frozenset(
+    {"warehouse", "building", "industri", "industrial", "lager", "byggnad", ""}
+)
+
+# ---------------------------------------------------------------------------
+# SNI code mapping
+# ---------------------------------------------------------------------------
+
+# Divisions worth keeping in the pipeline. Rows with an SNI outside this set
+# (and with a known SNI) are dropped. Unknown SNI rows are kept — the scorer
+# will handle them conservatively.
+TARGET_DIVISIONS = frozenset({
+    "46", "49", "52",  # core logistics / wholesale
+    "29", "28",        # manufacturing (automotive, machinery)
+    "10", "11",        # food & beverage (keep, mark incompatible)
+    "20", "21",        # chemicals & pharma (keep, mark incompatible)
+})
+
+# Drop-on-sight: retail storefronts misclassified as warehouses in OSM.
+RETAIL_DIVISIONS = frozenset({"47", "45", "55", "56", "68", "77"})
+
+# Manual prior weights per 2-digit SNI division.  Used downstream by the
+# scorer but attached here so the CSV is self-contained for analysis.
+SNI_WEIGHTS: dict[str, float] = {
+    "52": 1.00,  # warehousing — pure logistics
+    "49": 1.00,  # road freight operators
+    "29": 0.90,  # automotive manufacturing
+    "46": 0.85,  # wholesale DCs
+    "28": 0.75,  # machinery manufacturing
+    "11": 0.65,  # beverage mfg (partly ambient)
+    "10": 0.60,  # food mfg (mostly cold chain)
+    "21": 0.40,  # pharma (incompatible but keep for visibility)
+    "20": 0.30,  # chemicals (mostly incompatible)
+}
+
+# 4-digit level activity descriptions — used for logging / debugging only.
+SNI_ACTIVITIES: dict[str, str] = {
+    # 46 — Wholesale trade
+    "46.1": "Wholesale: agricultural raw materials",
+    "46.2": "Wholesale: food, beverages, tobacco",
+    "46.3": "Wholesale: household goods (FMCG DCs)",
+    "46.4": "Wholesale: consumer electronics, textiles",
+    "46.5": "Wholesale: machinery and equipment",
+    "46.6": "Wholesale: mining, construction materials",
+    "46.7": "Wholesale: other specialised",
+    "46.9": "Wholesale: non-specialised (general merchandise DCs)",
+    # 49 — Land transport
+    "49.41": "Road freight transport",
+    "49.42": "Removal services",
+    # 52 — Warehousing & support
+    "52.10": "Warehousing and storage",
+    "52.21": "Service activities for land transport",
+    "52.24": "Cargo handling",
+    "52.29": "Other transport support (forwarders, brokers)",
+    # 29 — Motor vehicles
+    "29.10": "Manufacture of motor vehicles",
+    "29.20": "Bodies, trailers, semi-trailers",
+    "29.31": "Electrical/electronic equipment for vehicles",
+    "29.32": "Other vehicle parts and accessories",
+    # 28 — Machinery
+    "28.15": "Bearings, gears, driving elements (e.g. SKF)",
+    "28.22": "Lifting and handling equipment",
+    "28.41": "Machine tools: metal forming",
+    # 10–11 — Food & beverage
+    "10.1": "Meat processing",
+    "10.5": "Dairy products",
+    "10.7": "Bakery products",
+    "10.8": "Other food products",
+    "11.0": "Beverages",
+    # 20 — Chemicals
+    "20.1": "Basic chemicals",
+    "20.4": "Soap, detergents, cleaning",
+    "20.5": "Other chemical products",
+    "20.6": "Man-made fibres",
+    # 21 — Pharma
+    "21.10": "Basic pharmaceutical products",
+    "21.20": "Pharmaceutical preparations",
+}
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def shoelace_area_m2(coords: list[tuple[float, float]]) -> float:
+    """Approximate area in m² from a list of (lon, lat) using the shoelace formula."""
+    if len(coords) < 3:
+        return 0.0
+    mean_lat = sum(c[1] for c in coords) / len(coords)
+    lat_m = 111_320  # metres per degree latitude
+    lon_m = 111_320 * math.cos(math.radians(mean_lat))
+    area = 0.0
+    n = len(coords)
+    for i in range(n):
+        j = (i + 1) % n
+        xi, yi = coords[i][0] * lon_m, coords[i][1] * lat_m
+        xj, yj = coords[j][0] * lon_m, coords[j][1] * lat_m
+        area += xi * yj - xj * yi
+    return abs(area) / 2.0
+
+
+def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in metres between two WGS84 points."""
+    R = 6_371_000
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def _sni_division(sni_code: str) -> str:
+    """Extract the 2-digit division from an SNI code like '46.43' → '46'."""
+    if not sni_code:
+        return ""
+    return sni_code.split(".")[0].zfill(2)
+
+
+def infer_freight_type(sni_code: str) -> str:
+    if not sni_code:
+        return "unknown"
+    div = _sni_division(sni_code)
+    if not div.isdigit():
+        return "unknown"
+    d = int(div)
+    if 10 <= d <= 11:  # food & beverage mfg
+        return "food"
+    if d == 20:  # chemical mfg
+        return "hazmat"
+    if d == 21:  # pharma
+        return "pharma"
+    return "dry_van"
+
+
+def is_compatible(freight_type: str) -> bool:
+    return freight_type in ("dry_van", "unknown")
+
+
+def is_target_division(sni_code: str) -> bool:
+    """True if SNI is in the target set or unknown (kept for later scoring)."""
+    if not sni_code:
+        return True  # unknown — keep, scorer handles conservatively
+    return _sni_division(sni_code) in TARGET_DIVISIONS
+
+
+def is_retail(sni_code: str) -> bool:
+    """True if the SNI indicates a retail/storefront — always drop these."""
+    if not sni_code:
+        return False
+    return _sni_division(sni_code) in RETAIL_DIVISIONS
+
+
+def get_sni_weight(sni_code: str) -> float:
+    """Manual prior weight for scoring based on 2-digit SNI division."""
+    if not sni_code:
+        return 0.50  # unknown — neutral
+    return SNI_WEIGHTS.get(_sni_division(sni_code), 0.50)
+
+
+def get_sni_activity(sni_code: str) -> str:
+    """Human-readable activity label for an SNI code, or empty string."""
+    if not sni_code:
+        return ""
+    # Try exact match first (e.g. "52.10"), then prefix (e.g. "46.4")
+    if sni_code in SNI_ACTIVITIES:
+        return SNI_ACTIVITIES[sni_code]
+    # Try with one decimal level: "46.43" → "46.4"
+    prefix = sni_code.rsplit(".", 1)
+    if len(prefix) == 2 and len(prefix[1]) > 1:
+        short = f"{prefix[0]}.{prefix[1][0]}"
+        if short in SNI_ACTIVITIES:
+            return SNI_ACTIVITIES[short]
+    return ""
+
+
+_BUILDING_MAP = {
+    "warehouse": "warehouse",
+    "industrial": "unknown",
+    "manufacture": "manufacture",
+}
+
+
+def map_building_tag(tag: str) -> str:
+    return _BUILDING_MAP.get(tag, "unknown")
+
+
+def _empty_candidate() -> dict:
+    return {col: "" for col in CSV_COLUMNS}
+
+
+def _http_get(url: str, params: dict | None = None, timeout: int = 15) -> requests.Response | None:
+    try:
+        resp = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+        resp.raise_for_status()
+        return resp
+    except requests.RequestException as exc:
+        log.warning("HTTP GET %s failed: %s", url.split("?")[0], exc)
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Step 1 — Overpass
+# ---------------------------------------------------------------------------
+
+
+def query_overpass() -> list[dict]:
+    """Query OSM Overpass for named industrial/warehouse buildings along E20."""
+    query = f"""
+[out:json][timeout:90];
+(
+  way["building"="warehouse"]({BBOX});
+  way["building"="industrial"]({BBOX});
+  way["building"="manufacture"]({BBOX});
+  way["landuse"="industrial"]["name"]({BBOX});
+);
+out geom tags;
+"""
+    log.info("Querying Overpass API (may take a minute)…")
+    try:
+        resp = requests.post(
+            OVERPASS_URL,
+            data={"data": query},
+            headers={"User-Agent": USER_AGENT},
+            timeout=120,
+        )
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        log.warning("Overpass query failed: %s", exc)
+        return []
+
+    elements = resp.json().get("elements", [])
+    log.info("Overpass returned %d elements", len(elements))
+
+    candidates: list[dict] = []
+    for el in elements:
+        tags = el.get("tags", {})
+        name = (tags.get("operator") or tags.get("name") or "").strip()
+        if not name or name.lower() in GENERIC_NAMES:
+            continue
+
+        geom = el.get("geometry", [])
+        if geom:
+            coords = [(p["lon"], p["lat"]) for p in geom]
+            lat = sum(c[1] for c in coords) / len(coords)
+            lon = sum(c[0] for c in coords) / len(coords)
+            area = int(shoelace_area_m2(coords))
+        elif "center" in el:
+            lat = el["center"]["lat"]
+            lon = el["center"]["lon"]
+            area = 0
+        else:
+            continue
+
+        building_tag = tags.get("building", tags.get("landuse", "unknown"))
+        cand = _empty_candidate()
+        cand.update(
+            company_name=name,
+            address=tags.get("addr:street", ""),
+            city=tags.get("addr:city", ""),
+            postcode=tags.get("addr:postcode", ""),
+            lat=round(lat, 6),
+            lon=round(lon, 6),
+            facility_type=map_building_tag(building_tag),
+            facility_area_m2=area,
+            freight_type="unknown",
+            compatible=True,
+            source="osm",
+        )
+        candidates.append(cand)
+
+    log.info("Kept %d named OSM facilities", len(candidates))
+    return candidates
+
+
+# ---------------------------------------------------------------------------
+# Step 2 — Nominatim (fill missing cities)
+# ---------------------------------------------------------------------------
+
+
+def reverse_geocode_city(lat: float, lon: float) -> str:
+    resp = _http_get(
+        f"{NOMINATIM_URL}/reverse",
+        params={"lat": lat, "lon": lon, "format": "json"},
+    )
+    time.sleep(1.0)  # respect 1 req/s limit
+    if resp is None:
+        return ""
+    addr = resp.json().get("address", {})
+    return addr.get("city") or addr.get("town") or addr.get("municipality", "")
+
+
+def fill_missing_cities(candidates: list[dict], max_calls: int = 30) -> None:
+    calls = 0
+    for cand in candidates:
+        if cand["city"] or cand["source"] != "osm":
+            continue
+        if calls >= max_calls:
+            break
+        city = reverse_geocode_city(cand["lat"], cand["lon"])
+        if city:
+            cand["city"] = city
+        calls += 1
+    log.info("Reverse-geocoded %d candidates for city names", calls)
+
+
+# ---------------------------------------------------------------------------
+# Step 3 — ABPI enrichment
+# ---------------------------------------------------------------------------
+
+
+def enrich_abpi(candidates: list[dict], call_limit: int = 95) -> list[dict]:
+    """Enrich OSM candidates with company data from ABPI.se."""
+    calls = 0
+    # Prioritise larger facilities (more likely to be valuable).
+    order = sorted(
+        range(len(candidates)),
+        key=lambda i: candidates[i].get("facility_area_m2", 0),
+        reverse=True,
+    )
+
+    for idx in order:
+        if calls >= call_limit:
+            log.info("ABPI call limit (%d) reached", call_limit)
+            break
+        cand = candidates[idx]
+        if cand["source"] != "osm" or not cand["company_name"]:
+            continue
+        if cand.get("facility_area_m2", 0) < 5000 and calls > call_limit * 0.7:
+            continue
+
+        # Search
+        resp = _http_get(f"{ABPI_BASE}/search", params={"q": cand["company_name"]})
+        calls += 1
+        if resp is None:
+            continue
+        try:
+            results = resp.json()
+        except ValueError:
+            continue
+        if not results:
+            continue
+
+        match = results[0] if isinstance(results, list) else results
+        org_number = match.get("org_number") or match.get("organization_number", "")
+        if not org_number:
+            continue
+
+        # Fetch details
+        detail_resp = _http_get(f"{ABPI_BASE}/companies/{org_number}")
+        calls += 1
+        if detail_resp is None:
+            continue
+        try:
+            detail = detail_resp.json()
+        except ValueError:
+            continue
+
+        cand["org_number"] = org_number
+
+        industry = detail.get("industry", {})
+        if isinstance(industry, dict) and industry.get("code"):
+            code = industry["code"]
+            cand["sni_code"] = code
+            cand["sni_activity"] = get_sni_activity(code)
+            cand["sni_weight"] = get_sni_weight(code)
+            ft = infer_freight_type(code)
+            cand["freight_type"] = ft
+            cand["compatible"] = is_compatible(ft)
+
+        addresses = detail.get("addresses", {})
+        visitor = addresses.get("visitor_address", {}) if isinstance(addresses, dict) else {}
+        if isinstance(visitor, dict):
+            for field, key in [("address", "street"), ("postcode", "postcode"), ("city", "city")]:
+                if visitor.get(key):
+                    cand[field] = visitor[key]
+
+        time.sleep(0.3)
+
+    log.info("ABPI enrichment done — %d API calls", calls)
+    return candidates
+
+
+# ---------------------------------------------------------------------------
+# Step 4 — OSRM detour
+# ---------------------------------------------------------------------------
+
+
+def _osrm_route_duration(waypoints: list[tuple[float, float]]) -> float | None:
+    """Return route duration in seconds for ordered (lon, lat) waypoints."""
+    coords_str = ";".join(f"{lon},{lat}" for lon, lat in waypoints)
+    resp = _http_get(f"{OSRM_BASE}/{coords_str}", params={"overview": "false"})
+    if resp is None:
+        return None
+    try:
+        return resp.json()["routes"][0]["duration"]
+    except (KeyError, IndexError):
+        return None
+
+
+def compute_detours(candidates: list[dict]) -> list[dict]:
+    base = _osrm_route_duration(
+        [(GOTHENBURG_LON, GOTHENBURG_LAT), (STOCKHOLM_LON, STOCKHOLM_LAT)]
+    )
+    if base is None:
+        log.error("Cannot compute detours — base route request failed")
+        return candidates
+    log.info("Base route duration: %.1f min", base / 60)
+
+    for cand in candidates:
+        if not cand.get("lat") or not cand.get("lon"):
+            continue
+        dur = _osrm_route_duration(
+            [
+                (GOTHENBURG_LON, GOTHENBURG_LAT),
+                (cand["lon"], cand["lat"]),
+                (STOCKHOLM_LON, STOCKHOLM_LAT),
+            ]
+        )
+        if dur is not None:
+            cand["detour_min"] = round((dur - base) / 60, 1)
+        else:
+            cand["detour_min"] = 999.0
+        time.sleep(0.2)
+
+    return candidates
+
+
+# ---------------------------------------------------------------------------
+# Step 5 — Seed candidates
+# ---------------------------------------------------------------------------
+
+
+def get_seed_candidates() -> list[dict]:
+    out: list[dict] = []
+    for seed in SEED_COMPANIES:
+        cand = _empty_candidate()
+        cand.update(seed)
+        cand["compatible"] = is_compatible(seed.get("freight_type", "unknown"))
+        cand["source"] = "seed"
+        cand.setdefault("facility_area_m2", 0)
+        cand.setdefault("detour_min", 0.0)
+        sni = cand.get("sni_code", "")
+        cand["sni_weight"] = get_sni_weight(sni)
+        cand["sni_activity"] = get_sni_activity(sni)
+        out.append(cand)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Step 6 — Deduplication
+# ---------------------------------------------------------------------------
+
+
+def _field_count(row: dict) -> int:
+    return sum(1 for v in row.values() if v not in ("", 0, 0.0, None, False))
+
+
+def deduplicate(candidates: list[dict]) -> list[dict]:
+    # Pass 1: exact (name, city) dedup — keep the row with more data.
+    seen: dict[tuple[str, str], dict] = {}
+    for cand in candidates:
+        key = (cand["company_name"].lower().strip(), str(cand.get("city", "")).lower().strip())
+        if key in seen:
+            existing = seen[key]
+            if _field_count(cand) > _field_count(existing):
+                # Carry forward useful fields from existing row.
+                for f in ("facility_area_m2", "org_number", "sni_code"):
+                    if existing.get(f) and not cand.get(f):
+                        cand[f] = existing[f]
+                seen[key] = cand
+        else:
+            seen[key] = cand
+
+    deduped = list(seen.values())
+
+    # Pass 2: proximity merge (200 m + shared name prefix).
+    drop = set()
+    for i in range(len(deduped)):
+        if i in drop:
+            continue
+        for j in range(i + 1, len(deduped)):
+            if j in drop:
+                continue
+            dist = haversine_m(deduped[i]["lat"], deduped[i]["lon"], deduped[j]["lat"], deduped[j]["lon"])
+            if dist < 200:
+                ni = deduped[i]["company_name"].lower()[:10]
+                nj = deduped[j]["company_name"].lower()[:10]
+                if ni.startswith(nj[:5]) or nj.startswith(ni[:5]):
+                    for f in ("facility_area_m2", "org_number", "sni_code"):
+                        if deduped[j].get(f) and not deduped[i].get(f):
+                            deduped[i][f] = deduped[j][f]
+                    drop.add(j)
+
+    result = [d for i, d in enumerate(deduped) if i not in drop]
+    removed = len(candidates) - len(result)
+    if removed:
+        log.info("Deduplication removed %d rows", removed)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Step 7 — Filtering
+# ---------------------------------------------------------------------------
+
+
+def filter_candidates(candidates: list[dict]) -> list[dict]:
+    before = len(candidates)
+    filtered = []
+    for cand in candidates:
+        if not cand.get("lat") or not cand.get("lon"):
+            continue
+        if cand.get("detour_min", 999) > 60:
+            continue
+        name = str(cand.get("company_name", "")).lower().strip()
+        if not name or name in GENERIC_NAMES:
+            continue
+        filtered.append(cand)
+    log.info("Filtering: %d → %d rows", before, len(filtered))
+    return filtered
+
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+
+def write_csv(candidates: list[dict], path: str = "candidates_raw.csv") -> None:
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+        writer.writeheader()
+        for cand in candidates:
+            writer.writerow({k: cand.get(k, "") for k in CSV_COLUMNS})
+    log.info("Wrote %d rows to %s", len(candidates), path)
+
+
+def print_summary(candidates: list[dict]) -> None:
+    print("\n--- Pipeline Summary ---")
+    print(f"Total candidates: {len(candidates)}")
+    by_source: dict[str, int] = {}
+    for c in candidates:
+        src = c.get("source", "unknown")
+        by_source[src] = by_source.get(src, 0) + 1
+    for src, count in sorted(by_source.items()):
+        print(f"  {src}: {count}")
+    with_sni = sum(1 for c in candidates if c.get("sni_code"))
+    with_detour = sum(1 for c in candidates if c.get("detour_min") and c["detour_min"] > 0)
+    compatible_count = sum(1 for c in candidates if c.get("compatible"))
+    print(f"Rows with sni_code: {with_sni}")
+    print(f"Rows with detour_min: {with_detour}")
+    print(f"Compatible rows: {compatible_count}")
+
+    # Breakdown by SNI division
+    by_div: dict[str, int] = {}
+    for c in candidates:
+        div = _sni_division(c.get("sni_code", "")) or "unknown"
+        by_div[div] = by_div.get(div, 0) + 1
+    if by_div:
+        print("By SNI division:")
+        for div, count in sorted(by_div.items()):
+            label = SNI_WEIGHTS.get(div, "")
+            desc = f" (weight {label})" if label else ""
+            print(f"  {div}: {count}{desc}")
+    print("------------------------\n")
+
+
+# ---------------------------------------------------------------------------
+# Debug map
+# ---------------------------------------------------------------------------
+
+
+def _fetch_route_geometry() -> list[list[float]]:
+    """Fetch the GBG→STK route polyline from OSRM as [[lat,lon], …]."""
+    resp = _http_get(
+        f"{OSRM_BASE}/{GOTHENBURG_LON},{GOTHENBURG_LAT};{STOCKHOLM_LON},{STOCKHOLM_LAT}",
+        params={"overview": "full", "geometries": "geojson"},
+    )
+    if resp is None:
+        return [[GOTHENBURG_LAT, GOTHENBURG_LON], [STOCKHOLM_LAT, STOCKHOLM_LON]]
+    try:
+        coords = resp.json()["routes"][0]["geometry"]["coordinates"]
+        # GeoJSON is [lon,lat] — flip to [lat,lon] for Leaflet
+        return [[c[1], c[0]] for c in coords]
+    except (KeyError, IndexError):
+        return [[GOTHENBURG_LAT, GOTHENBURG_LON], [STOCKHOLM_LAT, STOCKHOLM_LON]]
+
+
+def write_debug_map(candidates: list[dict], path: str = "debug_map.html") -> None:
+    """Write a standalone Leaflet HTML map of all candidates + base route."""
+    route_coords = _fetch_route_geometry()
+
+    # Build marker data for JS
+    markers = []
+    for c in candidates:
+        if not c.get("lat") or not c.get("lon"):
+            continue
+        compatible = c.get("compatible", False)
+        source = c.get("source", "")
+        markers.append({
+            "lat": c["lat"],
+            "lon": c["lon"],
+            "name": c.get("company_name", "?"),
+            "city": c.get("city", ""),
+            "sni_code": c.get("sni_code", ""),
+            "sni_activity": c.get("sni_activity", ""),
+            "sni_weight": c.get("sni_weight", ""),
+            "facility_type": c.get("facility_type", ""),
+            "facility_area_m2": c.get("facility_area_m2", 0),
+            "detour_min": c.get("detour_min", ""),
+            "freight_type": c.get("freight_type", ""),
+            "compatible": compatible,
+            "source": source,
+        })
+
+    markers_json = json.dumps(markers)
+    route_json = json.dumps(route_coords)
+
+    page = f"""\
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Backhaul Candidates — Debug Map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  body {{ margin: 0; font-family: system-ui, sans-serif; }}
+  #map {{ height: 100vh; }}
+  .legend {{
+    background: white; padding: 10px 14px; border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); line-height: 1.6; font-size: 13px;
+  }}
+  .legend i {{
+    width: 14px; height: 14px; display: inline-block; margin-right: 6px;
+    border-radius: 50%; vertical-align: middle;
+  }}
+  .popup-table {{ font-size: 12px; border-collapse: collapse; }}
+  .popup-table td {{ padding: 2px 6px; }}
+  .popup-table td:first-child {{ font-weight: 600; color: #555; white-space: nowrap; }}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+const markers = {markers_json};
+const routeCoords = {route_json};
+
+const map = L.map("map").setView([58.5, 15.0], 7);
+L.tileLayer("https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png", {{
+  attribution: "&copy; OpenStreetMap contributors",
+  maxZoom: 18,
+}}).addTo(map);
+
+// Base route
+L.polyline(routeCoords, {{ color: "#2563eb", weight: 4, opacity: 0.7 }}).addTo(map)
+  .bindTooltip("GBG → STK base route (E20)", {{ sticky: true }});
+
+// Endpoint markers
+L.circleMarker([{GOTHENBURG_LAT}, {GOTHENBURG_LON}], {{
+  radius: 9, color: "#111", fillColor: "#111", fillOpacity: 1,
+}}).addTo(map).bindTooltip("Gothenburg (origin)");
+L.circleMarker([{STOCKHOLM_LAT}, {STOCKHOLM_LON}], {{
+  radius: 9, color: "#111", fillColor: "#111", fillOpacity: 1,
+}}).addTo(map).bindTooltip("Stockholm (destination)");
+
+// Colour scheme
+function markerColor(m) {{
+  if (m.source === "seed") return "#f59e0b";  // amber
+  if (!m.compatible) return "#ef4444";          // red
+  return "#22c55e";                             // green
+}}
+
+// Candidate markers
+const group = L.featureGroup();
+markers.forEach(m => {{
+  const color = markerColor(m);
+  const circle = L.circleMarker([m.lat, m.lon], {{
+    radius: 7, color: color, fillColor: color, fillOpacity: 0.85, weight: 1.5,
+  }});
+  const rows = [
+    ["Company", m.name],
+    ["City", m.city],
+    ["Source", m.source],
+    ["SNI", m.sni_code ? m.sni_code + " — " + m.sni_activity : "unknown"],
+    ["SNI weight", m.sni_weight || "—"],
+    ["Facility", m.facility_type],
+    ["Area m²", m.facility_area_m2 || "—"],
+    ["Detour", m.detour_min !== "" ? m.detour_min + " min" : "—"],
+    ["Freight", m.freight_type],
+    ["Compatible", m.compatible ? "yes" : "no"],
+  ].map(([k, v]) => "<tr><td>" + k + "</td><td>" + v + "</td></tr>").join("");
+  circle.bindPopup("<table class='popup-table'>" + rows + "</table>", {{ maxWidth: 320 }});
+  circle.addTo(group);
+}});
+group.addTo(map);
+
+// Legend
+const legend = L.control({{ position: "bottomright" }});
+legend.onAdd = function() {{
+  const div = L.DomUtil.create("div", "legend");
+  div.innerHTML =
+    "<b>Candidates (" + markers.length + ")</b><br>" +
+    "<i style='background:#22c55e'></i> Compatible (OSM/ABPI)<br>" +
+    "<i style='background:#ef4444'></i> Incompatible<br>" +
+    "<i style='background:#f59e0b'></i> Seed (known partner)<br>" +
+    "<i style='background:#111'></i> Route endpoints";
+  return div;
+}};
+legend.addTo(map);
+
+// Fit bounds to show everything
+if (markers.length) {{
+  map.fitBounds(group.getBounds().pad(0.1));
+}}
+</script>
+</body>
+</html>"""
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page)
+    log.info("Wrote debug map to %s", path)
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Scrape backhaul candidates along the E20 corridor"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Only run seed list + OSRM (skip Overpass & ABPI)",
+    )
+    args = parser.parse_args()
+
+    candidates: list[dict] = []
+
+    if not args.dry_run:
+        log.info("=== Step 1: Overpass query ===")
+        osm_candidates = query_overpass()
+        candidates.extend(osm_candidates)
+
+        log.info("=== Step 2: Fill missing cities (Nominatim) ===")
+        fill_missing_cities(candidates)
+
+        log.info("=== Step 3: ABPI enrichment ===")
+        candidates = enrich_abpi(candidates)
+
+        # Apply freight-type inference and SNI metadata for enriched rows.
+        for cand in candidates:
+            sni = cand["sni_code"]
+            if sni and cand["freight_type"] == "unknown":
+                cand["freight_type"] = infer_freight_type(sni)
+                cand["compatible"] = is_compatible(cand["freight_type"])
+            if sni:
+                cand["sni_weight"] = get_sni_weight(sni)
+                cand["sni_activity"] = get_sni_activity(sni)
+
+    else:
+        log.info("Dry-run mode — skipping Overpass and ABPI")
+
+    log.info("=== Step 4: Seed candidates ===")
+    candidates.extend(get_seed_candidates())
+
+    log.info("=== Step 5: OSRM detour computation ===")
+    candidates = compute_detours(candidates)
+
+    log.info("=== Step 6: Deduplication ===")
+    candidates = deduplicate(candidates)
+
+    log.info("=== Step 7: Filtering ===")
+    candidates = filter_candidates(candidates)
+
+    write_csv(candidates)
+    write_debug_map(candidates)
+    print_summary(candidates)
+
+
+if __name__ == "__main__":
+    main()
