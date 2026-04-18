@@ -1,0 +1,11 @@
+company_name,org_number,address,city,postcode,lat,lon,sni_code,sni_activity,sni_weight,facility_type,facility_area_m2,detour_min,freight_type,compatible,source
+DB Schenker,556250-3630,Mölndalsvägen 83 4tr,Göteborg,412 85,57.682289,12.000923,52.25,,1.0,warehouse,0,3.7,dry_van,True,osm
+PostNord Sverige AB,556711-5695,Terminalvägen 24,Solna,171 73,59.349473,18.009887,53.10,,0.5,unknown,0,5.0,dry_van,True,osm
+DB Schenker terminal,,,Jönköping,,57.74,14.2,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,seed
+Volvo Cars Torslanda,,,Gothenburg,,57.72,11.97,29.10,Manufacture of motor vehicles,0.9,manufacture,,13.6,dry_van,True,seed
+Scania Södertälje,,,Södertälje,,59.19,17.63,29.10,Manufacture of motor vehicles,0.9,manufacture,,8.8,dry_van,True,seed
+IKEA DC Eskilstuna,,,Eskilstuna,,59.36,16.48,46.49,"Wholesale: consumer electronics, textiles",0.85,warehouse,,56.2,dry_van,True,seed
+Elgiganten DC,,,Jönköping,,57.78,14.16,46.43,"Wholesale: consumer electronics, textiles",0.85,warehouse,,6.4,dry_van,True,seed
+Axfood DC Jönköping,,,Jönköping,,57.77,14.13,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,,7.1,food,False,seed
+AstraZeneca Södertälje,,,Södertälje,,59.18,17.64,21.20,Pharmaceutical preparations,0.4,manufacture,,3.6,pharma,False,seed
+Catena Ingelsta,,,Norrköping,,58.57,16.15,52.10,Warehousing and storage,1.0,3pl,,11.3,dry_van,True,seed
