@@ -1,32 +1,435 @@
-company_name,org_number,address,city,postcode,lat,lon,sni_code,sni_activity,sni_weight,facility_type,facility_area_m2,detour_min,freight_type,compatible,revenue_sek,turnover_band,employee_count,number_of_vehicles,volume_score,source,reliability
-DB Schenker,556250-3630,Mölndalsvägen 83 4tr,Göteborg,412 85,57.682289,12.000923,52.25,,1.0,warehouse,0,3.7,dry_van,True,11659677.0,> 10000000,1758,1590,0.1406,osm,1
-PostNord Sverige AB,556711-5695,Terminalvägen 24,Solna,171 73,59.349473,18.009887,53.10,,0.5,unknown,0,5.0,dry_van,True,20429781.0,> 10000000,13734,8183,0.4,osm,4
+company_name,org_number,address,city,postcode,lat,lon,sni_code,sni_activity,sni_weight,facility_type,facility_area_m2,detour_min,freight_type,compatible,revenue_sek,turnover_band,employee_count,number_of_vehicles,volume_score,source,closed_deals
+Lidingövarvet,556179-5708,Ängshyddevägen 1,Lidingö,181 31,59.373124,18.113802,30.12,,0.5,unknown,0,23.0,dry_van,True,11505.0,10000 - 19999,4,5,0.0003,osm,1
+Stockholm Exergi AB,556016-9095,Jägmästargatan 2,Stockholm,115 42,59.351909,18.103091,35.30,,0.5,unknown,0,10.8,dry_van,True,9077732.0,> 10000000,792,27,0.0634,osm,4
+Frihamnen,559073-8653,,Stockholm,,59.342922,18.122532,85.51,,0.5,unknown,0,14.6,dry_van,True,38.0,< 1,,,0.0,osm,0
+Fortum,556549-0678,Rättarvägen 3,Solna,169 68,59.365875,18.011571,35.15,,0.5,unknown,0,12.3,dry_van,True,8038671.0,5000000 - 9999999,301,,0.0241,osm,9
+Magasin 1,556743-0219,,Stockholm,,59.344125,18.117074,47.71,,0.5,unknown,0,13.3,dry_van,True,,< 1,,,0.0,osm,0
+Elektroskandia,556014-8412,Norrvikenleden 97,Sollentuna,192 78,59.478226,17.915996,46.43,"Wholesale: consumer electronics, textiles",0.85,unknown,0,39.9,dry_van,True,6806169.0,5000000 - 9999999,729,176,0.0583,osm,0
+Magasinet,556008-5424,,Solna,,59.388387,17.995901,70.10,,0.5,warehouse,0,22.5,dry_van,True,391232.0,< 1,162,,0.013,osm,0
+Jästbolaget,556033-4830,Sollentunaholmsvägen 9,Sollentuna,192 78,59.472655,17.922607,10.89,Other food products,0.6,unknown,0,40.5,food,False,258196.0,100000 - 499999,58,3,0.0046,osm,0
+Kavli,556039-4081,Spikskogatan 17,Älvsjö,125 48,59.282078,18.0051,10.84,Other food products,0.6,unknown,0,7.1,food,False,1241132.0,1000000 - 4999999,202,40,0.0162,osm,1
+Kyrkviksvarvet,556671-6063,Bellmansgatan 15,Stockholm,118 47,59.318083,18.065912,68.20,,0.5,unknown,0,2.6,dry_van,True,,< 1,,,0.0,osm,9
+Lidingö Marin,556260-2242,Bosö Hamnväg 8,Lidingö,181 47,59.339278,18.171718,33.12,,0.5,unknown,0,27.5,dry_van,True,6551.0,5000 - 9999,6,4,0.0005,osm,0
+Smedjan,556139-4700,Södertäljevägen 11,Järna,153 30,59.089064,17.572775,25.12,,0.5,unknown,0,5.6,dry_van,True,5630.0,5000 - 9999,3,7,0.0002,osm,0
+DB Schenker,556250-3630,Mölndalsvägen 83 4tr,Göteborg,412 85,57.682289,12.000923,52.25,,1.0,warehouse,0,3.7,dry_van,True,11659677.0,> 10000000,1758,1590,0.1406,osm,0
+Hangaren,556207-7262,,Stockholm,,59.339522,18.128561,68.20,,0.5,warehouse,0,16.2,dry_van,True,,< 1,,,0.0,osm,3
+Magasin 7,556884-0531,Tofteredsvägen 7,Kungsbacka,434 95,57.511217,12.085907,47.76,,0.5,unknown,0,41.6,dry_van,True,1401.0,1000 - 1499,2,1,0.0002,osm,6
+Magasin 6,556774-6366,,Stockholm,,59.344504,18.126218,68.20,,0.5,warehouse,0,15.8,dry_van,True,3108.0,1000 - 1499,,2,0.0,osm,0
+Boo Energi,556492-3901,Värmdövägen 657,Saltsjö-Boo,132 41,59.319428,18.244554,35.15,,0.5,unknown,0,24.1,dry_van,True,251984.0,100000 - 499999,6,6,0.0005,osm,0
+Veolia,556473-2260,Armégatan 40,Solna,171 71,59.349108,17.997408,68.32,,0.5,unknown,0,9.6,dry_van,True,1045000.0,1000000 - 4999999,599,350,0.0479,osm,2
+Bevego,556396-5713,Malmgatan 8,ALINGSÅS,44139,57.929209,12.550947,46.83,,0.85,unknown,0,38.9,dry_van,True,2180808.0,1000000 - 4999999,440,13,0.0352,osm,0
+Trimble,556550-9782,Rinkebyv. 17,Danderyd,182 11,59.415072,18.039417,71.12,,0.5,unknown,0,22.3,dry_van,True,458349.0,100000 - 499999,320,1,0.0256,osm,0
+Swedol,556938-3606,Träffgatan 4,Handen,136 44,59.174544,18.162564,95.31,,0.5,unknown,0,31.5,dry_van,True,8425.0,5000 - 9999,5,2,0.0004,osm,10
+Sävelund,556795-8474,Sävelundsgatan 2,Alingsås,441 38,57.940384,12.558701,56.11,,0.5,unknown,0,42.6,dry_van,True,6013.0,5000 - 9999,6,7,0.0005,osm,0
+Shurgard Self-Storage,556712-3814,Stockholmsvägen 104,Täby,187 30,59.438906,18.058293,68.20,,0.5,warehouse,0,30.1,dry_van,True,78114.0,20000 - 49999,21,3,0.0017,osm,0
+Kjelland Transport AB,556365-4028,Mätarvägen 7,Kungsängen,196 37,59.502032,17.743579,49.41,Road freight transport,1.0,unknown,0,41.1,dry_van,True,122846.0,100000 - 499999,75,108,0.006,osm,0
+AB Lidingövarvet,556179-5708,Ängshyddevägen 1,Lidingö,181 31,59.373124,18.113802,30.12,,0.5,unknown,0,23.0,dry_van,True,11505.0,10000 - 19999,4,5,0.0003,osm,0
+Beijer Byggmaterial,556012-5220,Kuskvägen 2,Sollentuna,191 62,59.435936,17.931505,46.83,,0.85,unknown,0,32.9,dry_van,True,9112029.0,5000000 - 9999999,1978,265,0.1582,osm,2
+Rahmqvist,556273-3906,,Lidingö,,59.357439,18.226715,46.49,"Wholesale: consumer electronics, textiles",0.85,unknown,0,37.1,dry_van,True,148106.0,100000 - 499999,41,10,0.0033,osm,10
+Bonver,556114-6258,Gåshaga Brygga 1,Lidingö,181 66,59.356544,18.233006,52.25,,1.0,unknown,0,38.6,dry_van,True,194593.0,100000 - 499999,59,1,0.0047,osm,6
+PostNord Sverige AB,556711-5695,Terminalvägen 24,Solna,171 73,59.349473,18.009887,53.10,,0.5,unknown,0,5.0,dry_van,True,20429781.0,> 10000000,13734,8183,0.4,osm,2
+Myren,556821-1832,Tjurhornsgränd 6,Johanneshov,121 05,59.294303,18.068848,68.20,,0.5,unknown,0,4.7,dry_van,True,2152.0,1500 - 2999,,,0.0,osm,0
+Opus Bilprovning,556865-1342,Skattegårdsvägen 122,Vällingby,162 50,59.37456,17.858297,71.20,,0.5,unknown,0,32.8,dry_van,True,795395.0,500000 - 999999,501,53,0.0401,osm,0
+Stockholm Vatten,556148-2414,Frösätrabacken 14,Skärholmen,127 36,59.28905,17.918786,33.12,,0.5,unknown,0,7.0,dry_van,True,4813.0,1500 - 2999,2,6,0.0002,osm,0
+Prols Fabrik,556035-3483,Harpsundsvägen 160,Bandhagen,124 59,59.259654,18.054549,20.41,"Soap, detergents, cleaning",0.3,unknown,0,11.0,hazmat,False,6524.0,5000 - 9999,5,3,0.0004,osm,0
+Vattenfall AB,556417-0800,Evenemangsgatan 13,Solna,169 79,59.369388,18.0031,35.14,,0.5,unknown,0,14.3,dry_van,True,13368494.0,> 10000000,1557,47,0.1246,osm,0
+TD Tech Data,556231-4533,Gustav Iii:S Boulevard 32,Solna,169 73,59.371261,18.016909,46.50,Wholesale: machinery and equipment,0.85,unknown,0,11.5,dry_van,True,12433825.0,> 10000000,207,,0.0166,osm,0
+Autosöder,556544-5177,Dåntorpsvägen,Stockholm,136 50,59.143934,18.123069,47.81,,0.5,unknown,0,37.7,dry_van,True,8855.0,5000 - 9999,1,35,0.0001,osm,0
+Kemetyl,556180-4633,Rörvägen 7,Jordbro,136 50,59.140103,18.116432,20.59,Other chemical products,0.3,manufacture,0,37.0,hazmat,False,510720.0,100000 - 499999,44,12,0.0035,osm,6
+Vianor,556185-1063,Metallvägen 34,Rosersberg,195 72,59.573419,17.873797,95.31,,0.5,unknown,0,57.6,dry_van,True,1161939.0,1000000 - 4999999,412,152,0.033,osm,0
+Söderenergi,556400-3175,Nynäsvägen 43,Södertälje,152 57,59.177662,17.664674,35.30,,0.5,unknown,0,11.8,dry_van,True,1765612.0,1000000 - 4999999,161,31,0.0129,osm,0
+Åbytorp,556344-3752,Östra Åby 424,Kumla,692 93,59.121034,15.063056,16.23,,0.5,unknown,0,49.4,dry_van,True,6646.0,5000 - 9999,4,1,0.0003,osm,2
+Bulten,556010-8861,August Barks Gata 6 a,Västra Frölunda,421 32,57.649016,11.942021,70.10,,0.5,unknown,0,19.8,dry_van,True,226194.0,100000 - 499999,44,7,0.0035,osm,3
+Viared,556539-9747,Gustaf Dalénsgatan 13,Göteborg,417 05,57.724402,11.945813,93.13,,0.5,unknown,0,15.5,dry_van,True,1905424.0,1000000 - 4999999,982,107,0.0786,osm,4
+Svensk Bilprovning AB,556089-5814,Madenvägen 11,Sundbyberg,174 55,59.379173,17.950341,71.20,,0.5,unknown,0,23.6,dry_van,True,864310.0,500000 - 999999,577,10,0.0462,osm,0
+Fiskeby,556032-6158,Fiskebyvägen 100,Norrköping,602 10,58.594721,16.1185,17.12,,0.5,unknown,0,9.6,dry_van,True,1019465.0,1000000 - 4999999,284,19,0.0227,osm,0
+Strömma Företagscenter,556408-8275,Engelbrektsplan 2 3tr,Stockholm,114 34,59.337453,18.070941,68.20,,0.5,unknown,0,5.0,dry_van,True,9058.0,10000 - 19999,,,0.0,osm,9
+Stockholms Reparationsvarv AB,556426-2391,Beckholmen,Stockholm,115 21,59.320751,18.099974,33.15,,0.5,unknown,0,14.9,dry_van,True,173563.0,100000 - 499999,70,19,0.0056,osm,0
+MAVAB,556075-5042,Skogsborgsvägen 1,Mariefred,647 31,59.261555,17.209461,29.20,"Bodies, trailers, semi-trailers",0.9,unknown,0,50.8,dry_van,True,181260.0,100000 - 499999,51,18,0.0041,osm,0
+Saltå Kvarn AB,556539-6966,Saltå 3 Saltå Kvarn,Järna,153 91,59.08168,17.597397,10.61,,0.6,unknown,0,5.1,food,False,186120.0,100000 - 499999,39,8,0.0031,osm,1
+Strukton Rail,556571-9449,Rosterigränd 12,Stockholm,117 61,59.312191,18.023213,42.12,,0.5,unknown,0,4.1,dry_van,True,3033232.0,1000000 - 4999999,953,585,0.0762,osm,0
+Tarkett,556260-5674,Industrigatan 4,Jönköping,553 02,57.759802,14.161489,43.33,,0.5,unknown,0,7.0,dry_van,True,138030.0,100000 - 499999,63,53,0.005,osm,0
+Ceka AB,556262-4790,Västra Rydsvägen 105,Kungsängen,196 31,59.489602,17.746679,25.99,,0.5,unknown,0,42.1,dry_van,True,22615.0,20000 - 49999,14,,0.0011,osm,0
+Mälarvarvet,556702-5597,Mälarvarvsbacken 2-18 Östra Långholmen,Stockholm,117 33,59.320838,18.037025,33.15,,0.5,unknown,0,4.4,dry_van,True,26178.0,20000 - 49999,11,9,0.0009,osm,0
+Betongindustri,556188-3892,Marieviksgatan 25,Stockholm,117 60,59.308911,18.02994,23.63,,0.5,unknown,0,3.2,dry_van,True,1236939.0,1000000 - 4999999,134,81,0.0107,osm,0
+Tekniska verken,556004-9727,Brogatan 1,Linköping,582 78,58.420305,15.633405,35.30,,0.5,unknown,0,8.7,dry_van,True,3424000.0,1000000 - 4999999,725,109,0.058,osm,6
+Borga plåt,556185-7037,Hospitalsgatan 11,Skara,532 40,58.379255,13.420511,41.00,,0.5,unknown,0,43.3,dry_van,True,294995.0,100000 - 499999,42,74,0.0034,osm,0
+El-Giganten Logistik,556479-2603,Möbelvägen 51,Jönköping,556 52,57.670965,14.168542,52.10,Warehousing and storage,1.0,unknown,0,35.6,dry_van,True,811112.0,500000 - 999999,608,2,0.0486,osm,0
+Telefonfabriken,556577-4535,Regeringsgatan 20,Stockholm,111 53,59.331094,18.068614,68.20,,0.5,unknown,0,1.5,dry_van,True,295939.0,100000 - 499999,,,0.0,osm,8
+Borås Låsservice,556046-4173,Katrinedalsgatan 28,Borås,504 51,57.712345,12.947659,43.24,,0.5,unknown,0,2.3,dry_van,True,2765.0,1500 - 2999,3,1,0.0002,osm,0
+TK PAC,556388-5689,Företagsgatan 62,Borås,504 64,57.701712,12.841958,17.21,,0.5,unknown,0,6.6,dry_van,True,31836.0,20000 - 49999,12,4,0.001,osm,0
+Hus 3,556011-7706,Marklandsgatan 1,Göteborg,414 77,57.674118,11.934371,68.20,,0.5,unknown,0,18.4,dry_van,True,1908.0,1500 - 2999,3,1,0.0002,osm,9
+Hus 14,556808-9774,,,,57.719066,12.88352,,,,unknown,0,5.4,unknown,True,8694.0,,15,,0.0012,osm,0
+Jörtells Elektriska AB,556988-4496,Strömslundsgatan 6,Borås,507 62,57.703912,12.968048,43.21,,0.5,unknown,0,6.9,dry_van,True,10575.0,10000 - 19999,6,6,0.0005,osm,10
+Parker Hannifin,556045-9470,Almenäsvägen 22,Borås,506 32,57.750939,12.929179,28.12,,0.75,unknown,0,14.4,dry_van,True,868596.0,500000 - 999999,620,6,0.0496,osm,0
+Gjuteriet,556587-8922,,,,58.385564,13.855937,93.11,,0.5,unknown,0,56.3,dry_van,True,71380.0,700 - 999,40,,0.0032,osm,0
+Spånhuset,556934-8708,,Trollhättan,,58.383129,13.859382,64.99,,0.5,unknown,0,56.7,dry_van,True,1392.0,50 - 99,1,5,0.0001,osm,9
+Logent,556634-4429,Hammarby Kaj 14,Stockholm,120 30,59.304275,18.086727,52.10,Warehousing and storage,1.0,unknown,0,4.9,dry_van,True,807070.0,500000 - 999999,543,64,0.0434,osm,0
+Agroetanol,556028-0611,Hanholmsvägen 69,Norrköping,602 38,58.611911,16.230291,20.14,Basic chemicals,0.3,unknown,0,15.5,hazmat,False,3939958.0,1000000 - 4999999,292,32,0.0234,osm,2
+Martin & Servera,556233-2451,Lindhagensgatan 133,Stockholm,112 51,59.337853,18.00726,70.10,,0.5,unknown,0,5.4,dry_van,True,439550.0,100000 - 499999,159,323,0.0127,osm,0
+Electrolux,556235-3051,Häradsvägen 194,Segeltorp,141 71,59.271013,17.955172,47.54,,0.5,unknown,0,9.1,dry_van,True,23266.0,20000 - 49999,7,1,0.0006,osm,0
+Hardford,556101-3755,Norra Svedengatan 30,Linköping,582 73,58.433489,15.597498,20.42,"Soap, detergents, cleaning",0.3,unknown,0,5.2,hazmat,False,379560.0,100000 - 499999,86,6,0.0069,osm,10
+Fergas AB,556433-6690,Harstenagatan 2,Linköping,582 78,58.41764,15.665404,28.13,,0.75,unknown,0,7.5,dry_van,True,113952.0,100000 - 499999,61,,0.0049,osm,0
+CAB Candinavia,556245-5096,Harstenagatan 3,Linköping,582 78,58.41802,15.664024,46.36,Wholesale: household goods (FMCG DCs),0.85,unknown,0,7.8,dry_van,True,50014.0,50000 - 99999,5,4,0.0004,osm,0
+Svenska pool & spa,556897-2607,Industrigatan,Linköping,,58.419684,15.60281,,,,unknown,0,6.0,unknown,True,1.0,,,,0.0,osm,9
+Kühne & Nagel,559055-6881,Åsgårdsvägen 44,Sollentuna,191 45,59.422814,17.960297,85.59,,0.5,warehouse,0,28.1,dry_van,True,242.0,200 - 299,,,0.0,osm,0
+Rörvik Timber,556541-2086,Östra Storgatan 13 b,Jönköping,553 21,57.782463,14.172495,70.10,,0.5,unknown,0,7.6,dry_van,True,,1 - 49,4,,0.0003,osm,1
+Jens S. Transmissioner,556043-7005,Koppargatan 9,Norrköping,602 23,58.61546,16.155969,46.86,,0.85,unknown,0,6.5,dry_van,True,234322.0,100000 - 499999,60,10,0.0048,osm,2
+NOSS AB,556926-2529,Malmgatan 25 a,Norrköping,602 23,58.609306,16.177851,28.95,,0.75,unknown,0,8.6,dry_van,True,43898.0,20000 - 49999,18,1,0.0014,osm,9
+CEOS,556712-3319,Hantverksgatan 7,Nässjö,571 34,57.67134,14.702448,46.83,,0.85,warehouse,0,58.4,dry_van,True,475081.0,100000 - 499999,56,20,0.0045,osm,6
+Fagerhults Belysning,556321-8659,Åvägen 1 b Fagerhult,Habo,566 92,58.000285,14.119563,27.40,,0.5,unknown,0,48.7,dry_van,True,1334103.0,1000000 - 4999999,467,3,0.0374,osm,0
+Aspelund,556077-2419,Adolf Fredriks Kyrkogata 9 a,Stockholm,111 37,59.337277,18.060479,86.23,,0.5,unknown,0,3.3,dry_van,True,10016000.0,> 10000000,6302,918,0.4,osm,0
+L&L Distribution AB,556051-4423,Mejerivägen 3,Stockholm,117 61,59.313569,18.025838,79.11,,0.5,unknown,0,5.4,dry_van,True,453108.0,100000 - 499999,233,,0.0186,osm,0
+Audi Danderyd,556831-0824,Hägernäsvägen 15 a,Täby,183 60,59.445687,18.115445,47.81,,0.5,unknown,0,31.7,dry_van,True,136301.0,50000 - 99999,3,595,0.0002,osm,5
+Stenfirma Bror Törner,556671-2369,Rinkebyvägen 12,Danderyd,182 36,59.418172,18.044205,23.70,,0.5,unknown,0,22.4,dry_van,True,20967.0,20000 - 49999,6,4,0.0005,osm,3
+Mycronic,556351-2374,Nytorpsvägen 9,Täby,183 71,59.436318,18.077765,28.99,,0.75,unknown,0,28.6,dry_van,True,4159000.0,1000000 - 4999999,452,27,0.0362,osm,2
+Mercedes-Benz Stockholm,556535-3041,Parkgatan 49,Göteborg,411 38,57.705049,11.978933,68.20,,0.5,unknown,0,1.2,dry_van,True,372511.0,100000 - 499999,132,524,0.0106,osm,5
+Armaturen,556621-6387,Linnégatan 87 b,Stockholm,115 23,59.335175,18.096679,68.20,,0.5,unknown,0,10.6,dry_van,True,3973.0,3000 - 4999,,,0.0,osm,9
+Bovallen,556779-1453,Söderleden 106,Norrköping,602 28,58.595434,16.225018,77.32,,0.5,unknown,0,14.7,dry_van,True,14403.0,10000 - 19999,,10,0.0,osm,3
+Doggy,556055-5129,Doggyvägen 1,Vårgårda,447 91,58.021451,12.782843,10.92,,0.6,unknown,0,40.5,food,False,1128320.0,1000000 - 4999999,228,31,0.0182,osm,0
+Nydala,556668-2810,Gårdatorget 2,Göteborg,412 50,57.704554,11.993091,55.30,,0.5,unknown,0,1.5,dry_van,True,5120.0,5000 - 9999,,,0.0,osm,0
+Konstsmide,556235-3051,Häradsvägen 194,Segeltorp,141 71,59.271013,17.955172,47.54,,0.5,unknown,0,9.1,dry_van,True,23266.0,20000 - 49999,7,1,0.0006,osm,9
+Intersport,556867-4633,Solberga Köpcenter,Strängnäs,645 47,57.679377,14.691051,47.63,,0.5,warehouse,0,57.9,dry_van,True,26415.0,20000 - 49999,8,1,0.0006,osm,10
+Tura,556193-0420,Energigatan 15 b,Kungsbacka,434 37,57.505104,12.056314,46.50,Wholesale: machinery and equipment,0.85,warehouse,0,42.5,dry_van,True,824394.0,500000 - 999999,93,32,0.0074,osm,0
+Fellingsbro Mekaniska AB,556667-0344,Hemvägen 10,Fellingsbro,732 71,59.434329,15.590074,28.22,Lifting and handling equipment,0.75,unknown,0,58.3,dry_van,True,33183.0,20000 - 49999,20,2,0.0016,osm,0
+TvNo,556194-6152,Tenngatan 15,Norrköping,602 23,58.615081,16.147896,96.10,,0.5,unknown,0,6.6,dry_van,True,140646.0,100000 - 499999,142,11,0.0114,osm,5
+Byggmax,556645-6215,Lindhagensgatan 112,Stockholm,112 51,59.336159,18.011764,47.52,,0.5,warehouse,0,3.8,dry_van,True,5075646.0,1000000 - 4999999,959,200,0.0767,osm,0
+Volvo Penta,556417-4059,Täbyvägen 69,Täby,187 46,59.448257,18.033757,46.64,"Wholesale: mining, construction materials",0.85,unknown,0,35.0,dry_van,True,2841.0,1500 - 2999,1,2,0.0001,osm,0
+Stallet,556759-0251,Landsvägen 24,Sollentuna,192 72,59.465655,17.920406,85.20,,0.5,unknown,0,40.7,dry_van,True,28838.0,1000 - 1499,34,,0.0027,osm,2
+Flodhästen,559058-1517,Rörstrandsgatan 6,Stockholm,113 40,59.339851,18.035309,56.11,,0.5,unknown,0,5.8,dry_van,True,17709.0,10000 - 19999,13,,0.001,osm,0
+Tigern,556747-3292,Sjöviksvägen 100,Stockholm,117 57,59.30569,18.034182,56.11,,0.5,unknown,0,4.5,dry_van,True,,< 1,,,0.0,osm,0
+Svevia,556768-9848,Fleminggatan 20,Stockholm,112 26,59.333365,18.044438,42.11,,0.5,unknown,0,2.2,dry_van,True,10388000.0,> 10000000,1744,23,0.1395,osm,0
+Stadium Outlet,556249-1216,Svetsarvägen 7,Solna,171 41,59.359766,17.979474,47.63,,0.5,warehouse,0,15.6,dry_van,True,2485631.0,1000000 - 4999999,513,5,0.041,osm,3
 Elgiganten,556471-4474,Franzéngatan 6,Stockholm,112 51,59.339664,18.013456,47.40,,0.5,warehouse,0,4.3,dry_van,True,15372650.0,> 10000000,1315,134,0.1052,osm,0
-DHL Freight,556103-0437,Gustav Iii:S Boulevard 18,Solna,169 73,59.369771,18.017509,52.26,,1.0,warehouse,0,11.8,dry_van,True,8742976.0,5000000 - 9999999,2305,293,0.1844,osm,9
+Blomsterlandet,556469-3520,Moränvägen,Motala,591 53,58.555958,15.038039,47.76,,0.5,warehouse,0,45.0,dry_van,True,1869399.0,1000000 - 4999999,539,11,0.0431,osm,0
+Glanshammars Musteri,556128-5452,Gamla Arbogavägen 4,Glanshammar,703 85,59.318519,15.407166,10.32,,0.6,manufacture,0,41.7,food,False,90.0,< 1,,2,0.0,osm,5
+TK Traktordelar,556358-9497,Vimarka Humpen 3,Linköping,585 92,58.417586,15.766977,46.61,"Wholesale: mining, construction materials",0.85,unknown,0,15.0,dry_van,True,63864.0,50000 - 99999,18,280,0.0014,osm,10
+City-Kej,556156-3536,Jägarvallsvägen 8 b,Linköping,584 22,58.399893,15.547261,47.51,,0.5,unknown,0,9.8,dry_van,True,20022.0,10000 - 19999,11,15,0.0009,osm,0
+ProCell,556278-2705,Björklundsgatan 7,Linköping,584 22,58.399871,15.544249,25.53,,0.5,unknown,0,9.9,dry_van,True,38424.0,20000 - 49999,25,3,0.002,osm,0
+Norins Ost,556236-5634,Apotekaregatan 10 a Lgh 1103,Linköping,582 27,58.410215,15.619458,46.33,Wholesale: household goods (FMCG DCs),0.85,unknown,0,11.3,dry_van,True,42306.0,20000 - 49999,5,7,0.0004,osm,4
+Br Hörlings Bilservice AB,556717-5962,Jägarvallsvägen 6 c,Linköping,584 22,58.400454,15.548373,95.31,,0.5,unknown,0,8.9,dry_van,True,7525.0,5000 - 9999,3,3,0.0002,osm,7
+ServiStore,556621-9688,Tornbyvägen 1 a,Linköping,582 73,58.422765,15.615538,52.10,Warehousing and storage,1.0,unknown,0,8.6,dry_van,True,42861.0,20000 - 49999,6,1,0.0005,osm,6
+Industrilås,556034-3161,Kungsgatan 73 c,Eskilstuna,632 21,59.379469,16.491686,25.62,,0.5,unknown,0,45.4,dry_van,True,2899591.0,1000000 - 4999999,557,196,0.0446,osm,0
+Holmen Timber Braviken,556099-0672,Smedvägen 2,Iggesund,825 30,58.638861,16.232668,16.11,,0.5,unknown,0,14.0,dry_van,True,,5000000 - 9999999,,75,0.0,osm,2
+Runsven,556117-5893,Borgmästaregatan 23,Skänninge,596 34,58.384382,15.097462,46.44,"Wholesale: consumer electronics, textiles",0.85,warehouse,0,14.6,dry_van,True,2763492.0,1000000 - 4999999,197,6,0.0158,osm,0
+Idbäcken,556857-0088,,Stockholm,,58.747773,16.995177,68.20,,0.5,unknown,0,5.6,dry_van,True,15634.0,10000 - 19999,,,0.0,osm,0
+Nordiska Plast,556122-5607,,,,57.299195,13.573689,22.26,,0.5,unknown,0,58.5,dry_van,True,228638.0,100000 - 499999,61,17,0.0049,osm,0
+Nynas AB,556029-2509,Kabyssgatan 4 d,Stockholm,120 30,59.300983,18.084051,19.20,,0.5,unknown,0,3.8,dry_van,True,13678000.0,> 10000000,121,43,0.0097,osm,10
+Borås Energi,556613-7765,Armbågavägen 3,Borås,506 30,57.732727,12.929502,35.40,,0.5,unknown,0,8.3,dry_van,True,315777.0,100000 - 499999,12,1,0.001,osm,0
+Stjärn-Stans,556333-1122,Jönköpingsvägen 3,Nässjö,571 34,57.666897,14.688282,28.95,,0.75,unknown,0,57.4,dry_van,True,17412.0,10000 - 19999,12,4,0.001,osm,0
+Camfil,556088-1327,Industrigatan 3,Trosa,619 33,58.903867,17.55137,28.29,,0.75,unknown,0,20.0,dry_van,True,984902.0,1000000 - 4999999,359,63,0.0287,osm,4
+Bråta,556098-0731,Hultet Lyckan 1,Hällingsjö,438 95,57.606763,12.405939,49.41,Road freight transport,1.0,unknown,0,18.1,dry_van,True,,< 1,,,0.0,osm,0
+Wedholms,556538-2206,Östermalms Saluhall,Stockholm,114 39,58.757327,16.988364,56.11,,0.5,manufacture,0,8.4,dry_van,True,34867.0,20000 - 49999,23,,0.0018,osm,0
+Viberga,556787-2048,Lindhagensgatan 116 9tr,Stockholm,112 51,59.336976,18.009938,47.73,,0.5,unknown,0,4.5,dry_van,True,9100846.0,5000000 - 9999999,1665,1,0.1332,osm,0
+Örnen,556077-2419,Adolf Fredriks Kyrkogata 9 a,Stockholm,111 37,59.337277,18.060479,86.23,,0.5,unknown,0,3.3,dry_van,True,10016000.0,> 10000000,6302,918,0.4,osm,5
+Värmdö bygg AB,556383-6757,Edla Sofias Gata 15,Gustavsberg,134 50,59.320331,18.382416,85.32,,0.5,unknown,0,42.3,dry_van,True,,5000 - 9999,,19,0.0,osm,4
+Vita liljan,556991-2057,Åkervägen 4,Västerhaninge,137 41,59.115815,18.108721,96.30,,0.5,unknown,0,43.3,dry_van,True,4761.0,3000 - 4999,4,4,0.0003,osm,10
+Liljeholmens,556695-4276,Nybohovsbacken 50,Stockholm,117 64,59.309188,18.015934,55.10,,0.5,unknown,0,5.0,dry_van,True,4106.0,3000 - 4999,2,1,0.0002,osm,4
+Volkswagen Värmdö,556060-5791,Hammarby Fabriksväg 45,Stockholm,120 30,59.30101,18.0993,47.81,,0.5,unknown,0,3.7,dry_van,True,17919994.0,> 10000000,2375,68126,0.19,osm,7
+Vist,556741-1672,Evedalsgatan 5,Borås,504 35,57.730698,12.933012,68.20,,0.5,unknown,0,6.9,dry_van,True,3620.0,3000 - 4999,,,0.0,osm,0
+Statkraft Sverige AB,556730-7904,Sveavägen 9,Stockholm,111 57,59.33383,18.064081,35.12,,0.5,unknown,0,4.1,dry_van,True,2653647.0,1000000 - 4999999,260,36,0.0208,osm,0
+Engel Möbler,556733-9519,Eriksbergsgatan 4,Motala,591 45,58.536901,15.069672,47.55,,0.5,warehouse,0,47.3,dry_van,True,6610.0,5000 - 9999,2,4,0.0002,osm,0
+Green Storage,556857-0567,Hantverkarvägen,Stockholm,,59.167928,18.156405,64.21,,0.5,warehouse,0,36.0,dry_van,True,,< 1,,,0.0,osm,0
+Ellips Mekaniska Verkstad AB,556066-1166,Jordbrotorpsvägen,Åkersberga,136 50,59.149023,18.125341,25.53,,0.5,unknown,0,39.4,dry_van,True,3034.0,3000 - 4999,1,,0.0001,osm,0
+Länna möbler,556311-2936,,,,59.184341,18.149838,47.55,,0.5,warehouse,0,31.3,dry_van,True,211978.0,100000 - 499999,8,,0.0006,osm,2
+Volvo Truck Center,556072-7777,Knistavägen 3,Sollentuna,191 62,59.432989,17.928062,47.81,,0.5,unknown,0,32.3,dry_van,True,3323901.0,1000000 - 4999999,475,1139,0.038,osm,0
+Vägjobb i Sverige AB,556678-5407,Kryptongatan 6,Örebro,703 74,59.299921,15.203301,77.39,,0.5,unknown,0,41.1,dry_van,True,105582.0,100000 - 499999,49,43,0.0039,osm,2
+Primo Sverige,556055-2316,Olofstorp,Limmared,514 50,57.600202,13.524673,22.21,,0.5,unknown,0,33.7,dry_van,True,470323.0,100000 - 499999,116,11,0.0093,osm,0
+Lidhs Tooling,559158-3629,Verkstadsvägen 4,Dalstorp,514 63,57.600582,13.526418,25.63,,0.5,unknown,0,34.1,dry_van,True,81042.0,50000 - 99999,38,11,0.003,osm,0
+Volvo Car Sverige,556034-3484,Karossvägen 2,Göteborg,418 78,57.723352,11.8467,47.81,,0.5,unknown,0,31.6,dry_van,True,28267827.0,> 10000000,119,1092,0.0095,osm,0
+Pipelife,556087-0429,Industrivägen 1,Ljung,524 41,57.63585,13.618744,22.21,,0.5,unknown,0,36.0,dry_van,True,1184107.0,1000000 - 4999999,283,64,0.0226,osm,0
+Bola,556541-1575,Nyarpsvägen 9,Grönahög,523 96,57.694336,13.577362,14.10,,0.5,unknown,0,21.7,dry_van,True,20072.0,20000 - 49999,14,,0.0011,osm,0
+Ray Metallfabrik,556080-1465,Lagmanshagavägen 1,Ljungsarp,514 55,57.565678,13.595984,29.32,Other vehicle parts and accessories,0.9,unknown,0,29.6,dry_van,True,65215.0,50000 - 99999,54,2,0.0043,osm,0
+Malmbergs el,556556-2781,Västra Bangatan 54,Kumla,692 35,59.111899,15.135141,46.43,"Wholesale: consumer electronics, textiles",0.85,unknown,0,48.4,dry_van,True,423358.0,100000 - 499999,111,29,0.0089,osm,8
+AstraZeneca,556011-7482,Forskargatan 18,Södertälje,151 36,59.202518,17.618774,21.20,Pharmaceutical preparations,0.4,unknown,0,12.9,pharma,False,225240000.0,> 10000000,7543,10,0.4,osm,9
+Biogas,556720-0323,Smörhålevägen 5 c,Kungsbacka,434 42,59.337872,18.134263,46.81,,0.85,unknown,0,16.9,dry_van,True,95616.0,100000 - 499999,2,6,0.0002,osm,0
+Sandåsa Timber AB,556189-3800,Sandåsa Såg,Strängnäs,645 94,59.347291,17.123959,16.11,,0.5,unknown,0,56.1,dry_van,True,731644.0,500000 - 999999,112,30,0.009,osm,9
+Setra,556034-8483,Gårdsvägen 18,Solna,169 70,59.367812,18.010354,70.10,,0.5,unknown,0,11.9,dry_van,True,39000.0,20000 - 49999,15,57,0.0012,osm,2
+Ahlsell,556044-1767,Kulvägen 1,Örebro,703 84,59.300226,15.245431,46.62,"Wholesale: mining, construction materials",0.85,unknown,0,41.0,dry_van,True,55997.0,50000 - 99999,8,8,0.0006,osm,4
+Malmby Bilskrot,556259-7566,Malmby Pipartorp 2,Strängnäs,645 94,59.322753,17.074797,52.21,Service activities for land transport,1.0,unknown,0,46.1,dry_van,True,2451.0,1500 - 2999,2,237,0.0002,osm,0
+Stockholmsuthyrarna AB,556959-4723,Leveransvägen 9,Gustavsberg,134 45,59.308457,18.381679,46.13,Wholesale: agricultural raw materials,0.85,unknown,0,37.5,dry_van,True,2971.0,1500 - 2999,2,1,0.0002,osm,0
+Volvo Construction Equipment,556021-9338,Munktellvägen 1,Eskilstuna,635 10,59.402153,16.449944,28.92,,0.75,unknown,0,45.9,dry_van,True,51917281.0,> 10000000,4429,112,0.3543,osm,0
+Stens choklad,556730-1865,Eskilstunavägen 35,Torshälla,644 30,59.409384,16.477919,47.24,,0.5,manufacture,0,47.0,dry_van,True,,< 1,,,0.0,osm,0
+Midsummer,556665-7838,Elektronikhöjden 6,Järfälla,175 43,59.407138,17.835259,28.99,,0.75,unknown,0,40.3,dry_van,True,185384.0,5000 - 9999,67,16,0.0054,osm,0
+Vrena Mekaniska Verkstad,556268-4430,Oppundavägen 21,Bettna,642 62,58.90501,16.6394,28.99,,0.75,unknown,0,43.5,dry_van,True,198004.0,100000 - 499999,61,4,0.0049,osm,0
+Telge stål center,556646-4821,Sydhamnsvägen 46,Södertälje,151 38,59.170138,17.655052,46.82,,0.85,unknown,0,6.2,dry_van,True,12427.0,10000 - 19999,3,,0.0002,osm,5
+Henriksberg,559012-2403,Kvänum Henriksberg,Kvänum,535 91,58.292484,13.16846,62.20,,0.5,unknown,0,47.6,dry_van,True,,1 - 49,,,0.0,osm,8
+Åkers Sweden AB,556031-8080,Bruksallén 4,Åkers Styckebruk,647 51,59.251309,17.089138,28.91,,0.75,unknown,0,49.0,dry_van,True,570000.0,500000 - 999999,187,7,0.015,osm,0
+Make Webo,556709-8933,Skaragatan,Lidköping,53140,58.498473,13.189344,47.11,,0.5,unknown,0,59.8,dry_van,True,211583.0,100000 - 499999,22,,0.0018,osm,9
+"Saint-Gobain Sweden AB, Weber",556241-2592,Norra Malmvägen 76,Sollentuna,191 62,59.438494,17.935998,23.14,,0.5,unknown,0,32.3,dry_van,True,3244648.0,1000000 - 4999999,768,686,0.0614,osm,8
+Återvinning,556787-8318,Kraftlinjegatan 14,Västerås,721 36,59.641732,16.57086,49.41,Road freight transport,1.0,unknown,0,44.0,dry_van,True,968000.0,1000000 - 4999999,69,30,0.0055,osm,0
+EMBA Machinery AB,556046-0106,Bettorpsgatan 18,Örebro,703 84,59.303835,15.232041,28.95,,0.75,unknown,0,42.3,dry_van,True,574428.0,500000 - 999999,169,4,0.0135,osm,0
+Preem,556706-4380,Grindstuvägen 38,Bromma,167 33,59.338203,17.975192,46.81,,0.85,unknown,0,15.1,dry_van,True,208772.0,100000 - 499999,4,3,0.0003,osm,10
+Jaktvarvet,559066-0030,,Stockholm,,59.267604,18.308334,64.21,,0.5,unknown,0,42.5,dry_van,True,4861.0,3000 - 4999,,,0.0,osm,1
+Crane AB,556106-8171,Deltavägen 12,Göteborg,417 30,57.728706,11.954882,43.99,,0.5,unknown,0,14.6,dry_van,True,388485.0,100000 - 499999,125,150,0.01,osm,1
+Callerts mattvätt,556221-9898,Värmdöv. 748,Saltsjö-Boo,132 35,59.325935,18.273998,96.10,,0.5,unknown,0,27.9,dry_van,True,5234.0,5000 - 9999,3,1,0.0002,osm,0
+Fortum Värme AB,556016-9095,Jägmästargatan 2,Stockholm,115 42,59.351909,18.103091,35.30,,0.5,unknown,0,10.8,dry_van,True,9077732.0,> 10000000,792,27,0.0634,osm,0
+Staples,556091-3591,Humlegatan 15,Borås,504 51,57.716181,12.952817,46.49,"Wholesale: consumer electronics, textiles",0.85,warehouse,0,2.0,dry_van,True,2751641.0,1000000 - 4999999,522,4,0.0418,osm,9
+Gryts Logistikpartner AB,559027-7157,Transportgatan 22,Örebro,702 27,59.252961,15.142051,68.20,,0.5,unknown,0,43.7,dry_van,True,18671.0,10000 - 19999,8,7,0.0006,osm,0
+Skanska,556033-9086,Warfvinges Väg 25,Stockholm,112 51,59.337314,18.012576,41.00,,0.5,unknown,0,4.9,dry_van,True,25921026.0,> 10000000,5467,1837,0.4,osm,2
+Karlsfors,559040-1146,Kungsgatan 9,Skövde,541 41,58.387966,13.846886,85.59,,0.5,unknown,0,51.5,dry_van,True,58.0,50 - 99,,,0.0,osm,2
+Kraftstation,556036-2138,Evenemangsgatan 13,Solna,169 79,59.369388,18.0031,35.12,,0.5,unknown,0,14.3,dry_van,True,47711000.0,> 10000000,2391,570,0.1913,osm,4
+MOBIS,556872-8868,Kantorsgatan 18,Norrköping,602 10,58.606157,16.133339,43.21,,0.5,warehouse,0,8.5,dry_van,True,1384.0,1000 - 1499,1,,0.0001,osm,0
+Gripen Wheels,556580-9885,Logistikvägen 2,Jönköping,556 52,57.69496,14.143272,46.72,Wholesale: other specialised,0.85,warehouse,0,18.1,dry_van,True,668412.0,500000 - 999999,38,11,0.003,osm,10
+Petcare,556564-7905,Logistikvägen 4,Jönköping,556 52,57.694018,14.140139,46.38,Wholesale: household goods (FMCG DCs),0.85,warehouse,0,19.7,dry_van,True,171969.0,100000 - 499999,37,9,0.003,osm,0
+Prozink,556437-2935,Påtorpsvägen 10,Aneby,578 33,57.850415,14.806169,25.51,,0.5,unknown,0,52.3,dry_van,True,22020.0,10000 - 19999,14,6,0.0011,osm,10
+VårgårdaHus AB,556477-6911,Terminalg. 2,Vårgårda,447 37,58.043639,12.80407,16.23,,0.5,unknown,0,41.4,dry_van,True,151086.0,100000 - 499999,53,2,0.0042,osm,0
+Huskvarna Härdverkstad,556446-3064,Hakarpsvägen 123 d,Huskvarna,561 40,57.783948,14.314725,25.52,,0.5,unknown,0,14.9,dry_van,True,13946.0,10000 - 19999,6,1,0.0005,osm,10
+Albins Krom,556453-5952,Kindgrensgatan 1,Jönköping,554 74,57.75874,14.143679,25.51,,0.5,unknown,0,0.0,dry_van,True,9322.0,5000 - 9999,7,1,0.0006,osm,5
+DHL Freight,556103-0437,Gustav Iii:S Boulevard 18,Solna,169 73,59.369771,18.017509,52.26,,1.0,warehouse,0,11.8,dry_van,True,8742976.0,5000000 - 9999999,2305,293,0.1844,osm,0
+Bring Express,556420-3072,Västberga Allé 60,Hägersten,126 30,59.290657,18.017371,52.26,,1.0,unknown,0,4.2,dry_van,True,5.0,< 1,,,0.0,osm,4
+Rosenlunds Åkeri,556100-2626,Lampvägen 2,Jönköping,556 52,57.669939,14.165324,49.41,Road freight transport,1.0,unknown,0,20.1,dry_van,True,274716.0,100000 - 499999,184,323,0.0147,osm,0
+Atteviks Lastvagnar,556057-7545,Lampvägen 1,Jönköping,556 52,57.66835,14.166697,46.71,Wholesale: other specialised,0.85,unknown,0,20.5,dry_van,True,729801.0,500000 - 999999,147,199,0.0118,osm,0
+Vuab,556127-1882,Alfavägen 2,Jönköping,55652,57.690878,14.152077,46.84,,0.85,unknown,0,14.0,dry_van,True,67503.0,50000 - 99999,15,12,0.0012,osm,8
+Xano,556237-3265,Lantmätargränd 5,Jönköping,553 20,57.782019,14.174037,64.21,,0.5,unknown,0,7.6,dry_van,True,,< 1,,,0.0,osm,0
+Kronfågel,556145-4223,Strandbergsgatan 55,Stockholm,112 51,59.338491,18.0106,10.12,Meat processing,0.6,unknown,0,5.7,food,False,3577213.0,1000000 - 4999999,847,40,0.0678,osm,2
+Heda Skandinavien AB,556319-3217,Fannys Väg 3,Nacka,131 54,59.305066,18.114298,46.83,,0.85,unknown,0,7.9,dry_van,True,641864.0,500000 - 999999,208,304,0.0166,osm,0
+EDGE Emballage,556533-6608,,,,57.981389,12.593704,16.24,,0.5,unknown,0,43.2,dry_van,True,107103.0,100000 - 499999,20,,0.0016,osm,10
+AP&T Sweden AB,556338-1465,Rönnåsgatan 3 a,Ulricehamn,523 38,57.805733,13.457927,28.41,Machine tools: metal forming,0.75,unknown,0,4.2,dry_van,True,581497.0,500000 - 999999,249,63,0.0199,osm,2
+LK Pex,556554-5927,Rönnåsgatan 4 a,Ulricehamn,523 38,57.803676,13.456699,22.21,,0.5,unknown,0,4.9,dry_van,True,161880.0,100000 - 499999,57,4,0.0046,osm,9
+Mårtensdal,556412-1118,Vårbacken 10,Nacka,131 41,59.302641,18.176462,68.20,,0.5,unknown,0,19.9,dry_van,True,30416.0,20000 - 49999,1,1,0.0001,osm,0
+Schneider Electric,556259-3532,Frösundaviks Allé 1,Solna,169 70,59.371479,18.023909,46.50,Wholesale: machinery and equipment,0.85,unknown,0,14.0,dry_van,True,4054401.0,1000000 - 4999999,718,8,0.0574,osm,2
+Mjölby stenhuggeri,556407-7450,Stora Torget 2 a,Mjölby,595 30,58.325631,15.131105,23.70,,0.5,unknown,0,6.7,dry_van,True,2225.0,3000 - 4999,1,3,0.0001,osm,6
+Kraftvärmeverk KVV8,556104-3539,Rosenborgsgatan 12,Solna,169 74,59.376429,18.013164,77.32,,0.5,unknown,0,14.5,dry_van,True,3326000.0,1000000 - 4999999,932,1963,0.0746,osm,0
+Norra,559146-7831,Östra Vagngatan 8,Örebro,702 27,59.240035,15.127333,56.11,,0.5,unknown,0,43.6,dry_van,True,546.0,500 - 699,,1,0.0,osm,0
+13:e Protein Import AB,556641-1830,Speditionsvägen 45,Skogås,142 50,59.195675,18.112881,10.89,Other food products,0.6,unknown,0,30.3,food,False,638045.0,500000 - 999999,106,3,0.0085,osm,5
+Tranås Energi AB,556332-7955,Norra Storgatan 64,Tranås,573 34,58.039727,14.983213,35.14,,0.5,unknown,0,42.6,dry_van,True,361731.0,100000 - 499999,50,54,0.004,osm,9
+Columbia Elektronik,556174-9317,Sjöviksvägen 53,Kolmården,618 30,58.671855,16.363819,26.51,,0.5,unknown,0,10.3,dry_van,True,81736.0,50000 - 99999,23,6,0.0018,osm,0
+Autoliv,556080-7173,Wallentinsvägen 22,Vårgårda,447 37,58.038878,12.797683,72.10,,0.5,unknown,0,39.3,dry_van,True,962920.0,1000000 - 4999999,312,87,0.025,osm,5
+Vårgårdabuss,556409-1634,Wallentinsvägen 3,Vårgårda,447 37,58.035211,12.794023,49.31,,1.0,unknown,0,40.6,dry_van,True,207499.0,100000 - 499999,147,170,0.0118,osm,2
+Sundolitt,556119-6576,Nordgårdsvägen 2,Vårgårda,447 37,58.033692,12.7894,22.26,,0.5,unknown,0,42.0,dry_van,True,300980.0,100000 - 499999,56,37,0.0045,osm,3
+Wernersson Ost AB,556499-6097,Industrivägen 5,Ulricehamn,523 90,57.831548,13.421106,46.33,Wholesale: household goods (FMCG DCs),0.85,unknown,0,10.3,dry_van,True,1068776.0,1000000 - 4999999,138,38,0.011,osm,0
+Villeroy & Boch Gustavsberg,556441-9918,Odelbergs Väg 11,Gustavsberg,134 46,59.32431,18.382161,28.14,,0.75,unknown,0,44.0,dry_van,True,1012521.0,1000000 - 4999999,291,36,0.0233,osm,9
+Epiroc,556041-2149,Sickla Industriväg 19,Nacka,131 54,59.304069,18.118219,70.10,,0.5,unknown,0,6.1,dry_van,True,195000.0,100000 - 499999,53,,0.0042,osm,0
+AB Orax,556657-7622,Hobergs Gränd 6,Vårgårda,447 37,58.03188,12.792553,25.63,,0.5,unknown,0,41.8,dry_van,True,48699.0,50000 - 99999,14,12,0.0011,osm,0
+Carlsson & Persson,556314-7726,Traversg. 3,Lidköping,531 40,58.489227,13.193099,43.12,,0.5,unknown,0,57.1,dry_van,True,4049.0,3000 - 4999,2,6,0.0002,osm,0
+Scand Trade Scandinavia AB,556754-4910,Dalstigen 6,Ulricehamn,523 45,57.806586,13.403067,46.49,"Wholesale: consumer electronics, textiles",0.85,unknown,0,8.4,dry_van,True,122432.0,100000 - 499999,11,13,0.0009,osm,0
+Poly-Produkter,556563-6353,Redegatan 9,Västra Frölunda,426 77,58.033047,12.7958,46.86,,0.85,unknown,0,42.1,dry_van,True,125089.0,100000 - 499999,18,4,0.0014,osm,5
+Länstrafiken,556555-3350,Retortgatan 7,Västerås,721 30,59.613125,16.569787,49.31,,1.0,unknown,0,38.5,dry_van,True,1327051.0,1000000 - 4999999,1075,359,0.086,osm,5
+Ahlins,556318-5783,Instrumentvägen 10,Hägersten,126 53,59.30569,17.984373,25.11,,0.5,unknown,0,10.4,dry_van,True,51339.0,50000 - 99999,16,3,0.0013,osm,1
+Fameco Group AB,556208-6313,Fabriksgatan 53,Skillingaryd,568 31,57.444033,14.089254,25.94,,0.5,unknown,0,51.6,dry_van,True,176489.0,100000 - 499999,64,2,0.0051,osm,0
+S-Solar,556731-5428,Skäggebyvägen,Finspång,612 44,58.70118,15.821295,70.20,,0.5,unknown,0,38.1,dry_van,True,,< 1,,,0.0,osm,0
+Atlas Industrial Print AB,556514-0547,Skäggebyvägen 35,Finspång,612 44,58.701686,15.825634,25.99,,0.5,unknown,0,38.9,dry_van,True,48887.0,50000 - 99999,28,6,0.0022,osm,0
+Brorssons Entreprenad AB,556503-0672,Skäggebyvägen 41,Finspång,612 44,58.701821,15.828563,43.12,,0.5,unknown,0,39.9,dry_van,True,519.0,5000 - 9999,,1,0.0,osm,0
+Viab Ulricehamn AB,556578-6836,Bronäsgatan,Ulricehamn,52337,57.802446,13.414382,22.25,,0.5,unknown,0,8.3,dry_van,True,155.0,< 1,,,0.0,osm,5
+Bolon,556202-4363,Industrivägen 12,Ulricehamn,523 90,57.831985,13.422855,13.93,,0.5,unknown,0,11.1,dry_van,True,342227.0,100000 - 499999,93,18,0.0074,osm,0
+Craft of Scandinavia,556529-1845,Evedalsgatan 5,Borås,504 35,57.730698,12.933012,46.42,"Wholesale: consumer electronics, textiles",0.85,warehouse,0,6.9,dry_van,True,749340.0,500000 - 999999,94,2,0.0075,osm,0
+Sleep in Silk,556841-3495,Kyrkogatan 34,Mjölby,595 30,58.317808,15.127264,46.41,"Wholesale: consumer electronics, textiles",0.85,warehouse,0,9.5,dry_van,True,753.0,3000 - 4999,1,,0.0001,osm,9
+Myhre Miljöprodukter,559060-2487,Industrivägen 15,Ulricehamn,523 90,57.8355,13.421529,22.21,,0.5,unknown,0,14.6,dry_van,True,67032.0,50000 - 99999,8,,0.0006,osm,0
+Mastec Components AB,556511-8139,Industrivägen 7,Ulricehamn,523 90,57.833979,13.422075,25.53,,0.5,unknown,0,12.2,dry_van,True,114665.0,100000 - 499999,62,3,0.005,osm,0
+Berglunds Rör AB,556785-5167,Trikågatan 2,Gällstad,523 60,57.670895,13.43299,43.22,,0.5,unknown,0,29.6,dry_van,True,37741.0,20000 - 49999,8,17,0.0006,osm,3
+Elektroteknik IETV,556278-0873,Trikågatan 1,Gällstad,523 60,57.671309,13.434308,71.12,,0.5,unknown,0,29.5,dry_van,True,93139.0,50000 - 99999,40,21,0.0032,osm,6
+Åsporten,556569-5367,Österleden 31,Katrineholm,641 49,58.994894,16.250739,68.20,,0.5,unknown,0,43.6,dry_van,True,2081.0,1500 - 2999,,,0.0,osm,3
+Orio AB,556602-9277,Flättnaleden 1,Nyköping,611 45,58.715703,17.018864,46.72,Wholesale: other specialised,0.85,warehouse,0,10.8,dry_van,True,385757.0,100000 - 499999,105,10,0.0084,osm,0
+FriLight,556385-2580,Stora Vägen 80,Fristad,513 33,57.834466,13.013159,27.40,,0.5,unknown,0,23.3,dry_van,True,16030.0,10000 - 19999,7,6,0.0006,osm,0
+Vårgårda Herrljunga Biogas,556851-1298,Återvinningsvägen 3,Vårgårda,447 91,58.050397,12.860334,35.21,,0.5,unknown,0,45.6,dry_van,True,41797.0,20000 - 49999,4,3,0.0003,osm,0
+Verkstads AB Mikro,556468-1855,Hagalundsvägen 14,Fellingsbro,732 71,59.432015,15.596708,25.53,,0.5,unknown,0,57.2,dry_van,True,12128.0,10000 - 19999,9,5,0.0007,osm,1
+Steelnova AB,556615-9181,Karlavägen 34,Vaggeryd,567 30,57.502293,14.159309,31.00,,0.5,unknown,0,47.1,dry_van,True,99018.0,50000 - 99999,38,1,0.003,osm,4
+Industriflyttningar i Norden AB,556203-4578,Karlavägen 40,Vaggeryd,567 30,57.504626,14.16432,52.21,Service activities for land transport,1.0,unknown,0,48.7,dry_van,True,20963.0,20000 - 49999,14,20,0.0011,osm,2
+Swedstyle AB,556272-5134,Karlavägen 38,Vaggeryd,567 30,57.50412,14.163294,31.00,,0.5,unknown,0,48.0,dry_van,True,648674.0,500000 - 999999,189,25,0.0151,osm,0
+Power Logistic AB,556810-8053,Terminalvägen 4,Skillingaryd,568 31,57.449828,14.086583,52.25,,1.0,unknown,0,54.8,dry_van,True,552043.0,500000 - 999999,242,,0.0194,osm,7
+Inoxa AB,556795-3806,Stenhuggarvägen 4 u,Saltsjö-Boo,132 38,59.33617,18.252604,46.83,,0.85,unknown,0,32.9,dry_van,True,7274.0,5000 - 9999,2,8,0.0002,osm,3
+Spannfod AB,556212-7943,Skå Kyrkväg 27,Skå,179 75,59.33195,17.737035,46.21,"Wholesale: food, beverages, tobacco",0.85,unknown,0,44.2,dry_van,True,163059.0,100000 - 499999,20,22,0.0016,osm,4
+Borghamnsten AB,556219-6120,Borghamnsvägen 3,Borghamn,592 93,58.382694,14.683515,23.70,,0.5,unknown,0,42.6,dry_van,True,31559.0,20000 - 49999,15,3,0.0012,osm,3
+Swisslog-Accalon AB,556599-6807,Carl Tryggers Väg 13,Boxholm,595 71,58.190563,15.035869,28.22,Lifting and handling equipment,0.75,unknown,0,31.5,dry_van,True,957333.0,500000 - 999999,208,15,0.0166,osm,1
+AB Svensk Bilprovning,556089-5814,Madenvägen 11,Sundbyberg,174 55,59.379173,17.950341,71.20,,0.5,unknown,0,23.6,dry_van,True,864310.0,500000 - 999999,577,10,0.0462,osm,0
+Strawberry,556547-6073,Mäster Samuelsgatan 42 8tr,Stockholm,111 57,59.333472,18.064348,68.20,,0.5,unknown,0,1.3,dry_van,True,3.0,5000 - 9999,1,,0.0001,osm,7
+Kolet,556937-6683,,Norrköping,,58.440064,14.910601,68.20,,0.5,unknown,0,37.0,dry_van,True,2148.0,1500 - 2999,,,0.0,osm,4
+Fredriksons Verkstad AB,556420-7537,Kronängsgatan 4,Vadstena,592 30,58.443148,14.877525,25.40,,0.5,unknown,0,42.3,dry_van,True,401586.0,100000 - 499999,170,5,0.0136,osm,0
+Sterisol AB,556058-0432,Kronängsg. 3,Vadstena,592 23,58.443947,14.879217,20.42,"Soap, detergents, cleaning",0.3,unknown,0,42.3,hazmat,False,90742.0,50000 - 99999,36,8,0.0029,osm,2
+Mobitec,556546-6793,Östergårdsgatan 19,Herrljunga,52433,58.08047,13.020974,46.64,"Wholesale: mining, construction materials",0.85,unknown,0,54.9,dry_van,True,279528.0,10000 - 19999,28,3,0.0022,osm,0
+Danish Crown,556740-9908,Barnarpsvägen 102,Jönköping,556 52,57.696615,14.136843,10.11,Meat processing,0.6,unknown,0,20.5,food,False,2094333.0,1000000 - 4999999,139,5,0.0111,osm,0
+Tjeders Industri AB,556041-7254,Landsvägsgatan 3,Malmköping,642 60,59.130233,16.73549,27.90,,0.5,unknown,0,50.4,dry_van,True,78400.0,50000 - 99999,37,15,0.003,osm,0
+Lundgrens Sverige AB,556063-3504,Datavägen 27,Askim,436 32,57.638878,11.956727,46.86,,0.85,unknown,0,20.6,dry_van,True,375663.0,100000 - 499999,131,11,0.0105,osm,0
+Stensätra,556701-5184,,Johanneshov,,59.286229,17.929858,68.20,,0.5,unknown,0,5.4,dry_van,True,7457.0,5000 - 9999,,,0.0,osm,6
+Hällsätra,556660-6058,,Johanneshov,,59.284695,17.930709,68.20,,0.5,unknown,0,5.1,dry_van,True,16353.0,10000 - 19999,,,0.0,osm,0
+Lillsätra,556812-4183,,Johanneshov,,59.283465,17.926251,68.20,,0.5,unknown,0,6.1,dry_van,True,19553.0,20000 - 49999,,,0.0,osm,4
+Hangaren,556207-7262,,,,59.26499,18.128321,68.20,,0.5,unknown,0,17.1,dry_van,True,,< 1,,,0.0,osm,0
+Landningsbanan,556761-0448,Flygfältsgatan 4 b,Skarpnäck,128 30,59.264527,18.126521,68.20,,0.5,unknown,0,16.6,dry_van,True,1281.0,1000 - 1499,,,0.0,osm,7
+Skevrodret,559073-2797,,Johanneshov,,59.265213,18.12464,68.20,,0.5,unknown,0,15.9,dry_van,True,3648.0,3000 - 4999,,,0.0,osm,0
+MANN+HUMMEL,556321-5572,Spinnaregatan 4,Svenljunga,512 53,57.506885,13.108688,28.13,,0.75,unknown,0,48.5,dry_van,True,286403.0,100000 - 499999,111,23,0.0089,osm,5
 PostNord Strålfors AB,556102-9843,Lumaparksvägen 9,Stockholm,120 31,59.30541,18.096532,18.12,,0.5,unknown,0,7.5,dry_van,True,861220.0,500000 - 999999,428,35,0.0342,osm,0
-DHL Supply Chain,556069-8473,Björnstigen 85,Solna,170 73,59.378867,18.025908,52.26,,1.0,warehouse,0,13.7,dry_van,True,1333517.0,1000000 - 4999999,545,4,0.0436,osm,0
-DB Schenker terminal,,,Jönköping,,57.74,14.2,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,,,,,0.0,seed,0
-Catena Ingelsta,,,Norrköping,,58.57,16.15,52.10,Warehousing and storage,1.0,3pl,,11.3,dry_van,True,,,,,0.0,seed,0
-Volvo Cars Torslanda,,,Gothenburg,,57.72,11.97,29.10,Manufacture of motor vehicles,0.9,manufacture,,13.6,dry_van,True,,,,,0.0,seed,1
-Scania Södertälje,556773-0840,,Södertälje,,59.19,17.63,33.20,,0.5,manufacture,,8.8,dry_van,True,166107.0,100000 - 499999,,,0.0,seed,9
+Herrljunga Cider,556012-4603,Östergårdsgatan 11,Herrljunga,524 33,58.079643,13.015813,11.03,Beverages,0.65,unknown,0,53.9,food,False,312666.0,100000 - 499999,73,22,0.0058,osm,9
+Arbetscenter,556946-3978,Byängsgränd 14 3 Tr,Årsta,120 40,59.288255,18.053365,85.69,,0.5,unknown,0,6.3,dry_van,True,1942.0,1500 - 2999,5,1,0.0004,osm,0
+Ymer Technology,556688-3129,Hängövägen 19,Stockholm,115 41,59.348713,18.110079,46.64,"Wholesale: mining, construction materials",0.85,unknown,0,11.7,dry_van,True,211305.0,50000 - 99999,21,7,0.0017,osm,0
+Claessons Transport AB,556637-8617,Källebacksvägen 8,Jönköping,554 75,57.768745,14.101822,49.41,Road freight transport,1.0,warehouse,0,4.7,dry_van,True,92647.0,50000 - 99999,49,74,0.0039,osm,5
+Stacke Hydraulik,556101-3748,Storgatan 76-78,Skillingaryd,568 32,57.459502,14.096037,28.12,,0.75,warehouse,0,49.7,dry_van,True,117343.0,100000 - 499999,56,5,0.0045,osm,0
+Uniscrap Sverige AB,556761-1511,Storgatan 85,Skillingaryd,568 32,57.458194,14.093251,68.20,,0.5,warehouse,0,49.4,dry_van,True,511.0,500 - 699,,,0.0,osm,5
+Vaggeryds Svarv AB,556528-1663,Gärahovsvägen 2,Vaggeryd,567 32,57.507254,14.148702,25.53,,0.5,unknown,0,44.2,dry_van,True,19033.0,10000 - 19999,14,6,0.0011,osm,0
+Svensk Biogas i Linköping,556034-8228,Brogatan 1,Linköping,581 15,58.420305,15.633405,35.21,,0.5,unknown,0,8.7,dry_van,True,170230.0,100000 - 499999,,,0.0,osm,6
+Löfbergs,556576-5954,Lindhagensgatan 126,Stockholm,112 51,59.338146,18.007687,46.64,"Wholesale: mining, construction materials",0.85,warehouse,0,5.4,dry_van,True,730618.0,500000 - 999999,280,275,0.0224,osm,6
+Svempas AB,556241-1149,Fräsarvägen 7,Skogås,142 50,59.200237,18.124139,52.21,Service activities for land transport,1.0,unknown,0,26.6,dry_van,True,17210.0,10000 - 19999,10,12,0.0008,osm,0
+Mattsson Kontor AB,556487-8980,Fräsarvägen 9,Skogås,142 50,59.199821,18.123411,47.71,,0.5,unknown,0,26.6,dry_van,True,13440.0,10000 - 19999,5,5,0.0004,osm,2
+Elis Textil Service AB,556022-4171,S:T Johannesgatan 2,Malmö,211 46,59.198026,18.121096,96.10,,0.5,unknown,0,26.6,dry_van,True,2910536.0,1000000 - 4999999,1804,145,0.1443,osm,0
+Cramo,556104-3539,Rosenborgsgatan 12,Solna,169 74,59.376429,18.013164,77.32,,0.5,unknown,0,14.5,dry_van,True,3326000.0,1000000 - 4999999,932,1963,0.0746,osm,5
+Båtbryggan AB,556790-5210,Albygatan 127,Sundbyberg,172 63,59.358618,17.970292,30.11,,0.5,unknown,0,18.5,dry_van,True,,< 1,,1,0.0,osm,0
+Södermalms Skyltfabrik AB,559068-1796,Slipstensvägen 12,Skogås,142 50,59.197708,18.118162,27.40,,0.5,unknown,0,27.5,dry_van,True,3442.0,3000 - 4999,5,,0.0004,osm,0
+Extronic Elektronik AB,556187-9429,Fräsarvägen 8,Skogås,142 50,59.200679,18.124609,46.43,"Wholesale: consumer electronics, textiles",0.85,unknown,0,26.6,dry_van,True,19686.0,20000 - 49999,12,5,0.001,osm,9
+Kvarsebo Båtar AB,556380-6248,Båtbyggarvägen 16,Kolmården,618 93,58.6373,16.614294,30.12,,0.5,unknown,0,35.0,dry_van,True,240.0,200 - 299,1,4,0.0001,osm,4
+Götene Plast AB,556123-9046,Munkagårdsgatan 2,Götene,533 34,58.516495,13.479703,22.26,,0.5,unknown,0,42.6,dry_van,True,82869.0,50000 - 99999,29,1,0.0023,osm,0
+Industrigalv,556456-1131,Idrottsvägen 21,Gånghester,507 71,57.69399,13.028377,25.51,,0.5,unknown,0,13.2,dry_van,True,31307.0,20000 - 49999,12,7,0.001,osm,0
+Hamringe Företagscenter,556433-4158,Finkmossvägen 100,Tumba,147 34,59.17178,17.821886,25.53,,0.5,unknown,0,21.3,dry_van,True,2578.0,1000 - 1499,1,1,0.0001,osm,6
+Luvata Söderköping AB,556668-0657,Industrigatan 2,Söderköping,614 30,58.477863,16.343911,28.25,,0.75,unknown,0,39.4,dry_van,True,403299.0,100000 - 499999,146,7,0.0117,osm,2
+Skövde Värmeverk,556647-1321,Energivägen 1,Skövde,541 34,58.384061,13.883463,35.30,,0.5,unknown,0,55.7,dry_van,True,389503.0,100000 - 499999,75,11,0.006,osm,5
+Skövde Slakteri,556325-8952,Aspelundsv.,Skövde,541 22,58.39065,13.876216,10.11,Meat processing,0.6,unknown,0,56.2,food,False,1927963.0,1000000 - 4999999,164,10,0.0131,osm,7
+Thomas Betong AB,556276-3655,Södra Vägen 28,Göteborg,412 54,57.697791,11.983857,23.63,,0.5,unknown,0,3.3,dry_van,True,1983962.0,1000000 - 4999999,448,244,0.0358,osm,0
+Provröret,556835-3352,Instrumentvägen 11,Hägersten,126 53,59.305471,17.984995,68.20,,0.5,unknown,0,10.4,dry_van,True,105.0,< 1,,,0.0,osm,9
+TH Meyer AB,556574-2227,Industrigatan 7,Mariestad,542 35,58.695647,13.817722,20.41,"Soap, detergents, cleaning",0.3,unknown,0,41.5,hazmat,False,15893.0,10000 - 19999,8,6,0.0006,osm,0
+Samhall,556448-1397,Hammarbybacken 31,Stockholm,120 30,59.300667,18.08433,81.21,,0.5,unknown,0,1.4,dry_van,True,11005000.0,1000000 - 4999999,22845,1838,0.4,osm,0
+Hammarplast,556108-9284,Kartåsgatan 8,Lidköping,531 40,58.48865,13.195779,22.26,,0.5,unknown,0,57.1,dry_van,True,143400.0,100000 - 499999,39,12,0.0031,osm,3
+Inflight Service,556547-6941,Kistagången 12,Kista,164 40,59.405197,17.95181,47.12,,0.5,unknown,0,24.8,dry_van,True,1267921.0,100000 - 499999,95,1,0.0076,osm,5
+D & E Konsult & Fastighet AB,556033-4285,Oxenstiernsgatan 20-34,Stockholm,115 27,59.334645,18.101333,60.20,,0.5,unknown,0,10.1,dry_van,True,6013419.0,5000000 - 9999999,2454,39,0.1963,osm,0
+Elfa,556041-5126,Stockholmsvägen 72,Lidingö,181 42,59.367767,18.150673,47.52,,0.5,unknown,0,20.7,dry_van,True,15949.0,10000 - 19999,4,2,0.0003,osm,5
+Mörby,556077-2419,Adolf Fredriks Kyrkogata 9 a,Stockholm,111 37,59.337277,18.060479,86.23,,0.5,unknown,0,3.3,dry_van,True,10016000.0,> 10000000,6302,918,0.4,osm,0
+Ivarssons i Metsjö AB,556349-7758,,Linköping,58592,58.41268,15.713863,29.20,"Bodies, trailers, semi-trailers",0.9,unknown,0,18.8,dry_van,True,117733.0,100000 - 499999,67,,0.0054,osm,0
+Kryddhuset,556416-9786,Industrivägen 3,Ljung,524 41,57.982689,13.059586,10.84,Other food products,0.6,unknown,0,44.7,food,False,78921.0,50000 - 99999,28,1,0.0022,osm,6
+Nolato Gota,556054-1301,Alsborgsgatan 2,Götene,533 32,58.533921,13.494601,29.32,Other vehicle parts and accessories,0.9,unknown,0,44.2,dry_van,True,9202.0,500000 - 999999,207,6,0.0166,osm,0
+Inlead Automation AB,556936-5660,Allégatan 22,Anderstorp,334 33,57.279447,13.632963,28.99,,0.75,unknown,0,59.9,dry_van,True,47607.0,20000 - 49999,21,10,0.0017,osm,0
+Fjärrvärmeverk,556555-0349,Vankiva 9300 AVFALLSANLÄGGNINGEN,Vankiva,281 95,58.401085,13.428243,39.00,,0.5,unknown,0,44.9,dry_van,True,618632.0,500000 - 999999,163,111,0.013,osm,0
+Rusta Lager,556280-2115,Kanalvägen 12,Upplands Väsby,194 61,59.500145,17.927097,47.12,,0.5,warehouse,0,43.3,dry_van,True,10102000.0,5000000 - 9999999,1966,9,0.1573,osm,0
+Semper AB,556037-5668,Löfströms Allé 5,Sundbyberg,172 66,59.363117,17.959755,46.38,Wholesale: household goods (FMCG DCs),0.85,unknown,0,20.4,dry_van,True,1625965.0,1000000 - 4999999,231,34,0.0185,osm,3
+Ekobacken,556441-9918,Odelbergs Väg 11,Gustavsberg,134 46,59.32431,18.382161,28.14,,0.75,unknown,0,44.0,dry_van,True,1012521.0,1000000 - 4999999,291,36,0.0233,osm,5
+Jofrab,556231-0713,Ridhusgatan 6,Tranås,573 38,58.012593,14.949756,95.32,,0.5,unknown,0,41.9,dry_van,True,123850.0,100000 - 499999,14,612,0.0011,osm,10
+Margretelunds reningsverk,556142-2394,Sågvägen 2,Åkersberga,184 40,59.478972,18.29134,36.00,,0.5,unknown,0,59.0,dry_van,True,835590.0,500000 - 999999,214,89,0.0171,osm,0
+Trelleborg Industrial Products Sweden AB,556048-3629,Stålgatan 2,Örebro,703 83,59.288217,15.211827,22.12,,0.5,unknown,0,39.4,dry_van,True,251891.0,100000 - 499999,104,5,0.0083,osm,4
+Närke slakteri,556514-4861,Attersta 426 Gällersta,Örebro,705 94,59.195501,15.224042,10.11,Meat processing,0.6,unknown,0,54.9,food,False,209054.0,100000 - 499999,27,14,0.0022,osm,4
+Botek Systems AB,556478-4717,Rönnåsgatan 5 a,Ulricehamn,523 38,57.804262,13.463623,28.29,,0.75,unknown,0,3.4,dry_van,True,136941.0,100000 - 499999,47,14,0.0038,osm,3
+Götessons Industri AB,556287-5251,Rönnåsgatan 5 A,Ulricehamn,523 38,57.80426,13.463623,46.47,"Wholesale: consumer electronics, textiles",0.85,unknown,0,3.4,dry_van,True,287097.0,100000 - 499999,71,13,0.0057,osm,0
+Nordkalk,556073-4054,Kungsängsvägen 22,Köping,731 36,59.499596,16.022572,23.52,,0.5,unknown,0,48.6,dry_van,True,1057428.0,1000000 - 4999999,128,61,0.0102,osm,0
+Prodma,559008-2748,Göteborgsvägen 11,Mariestad,542 35,58.703519,13.823008,28.25,,0.75,unknown,0,43.3,dry_van,True,246834.0,100000 - 499999,112,13,0.009,osm,0
+Termoventiler i Ulricehamn AB,556211-0899,Nolhagavägen 12,Marbäck,523 93,57.741125,13.430997,28.14,,0.75,unknown,0,26.3,dry_van,True,1045.0,1000 - 1499,,1,0.0,osm,2
+Nolhagen,556766-1532,Skogstunavägen 1,Gråbo,443 40,57.842019,12.295355,43.21,,0.5,unknown,0,40.4,dry_van,True,1516.0,1000 - 1499,1,3,0.0001,osm,0
+Hobby Fritid,556955-0857,Tagenevägen 37,Hisings Kärra,425 37,57.782628,11.99454,47.81,,0.5,unknown,0,20.5,dry_van,True,126900.0,50000 - 99999,12,530,0.001,osm,10
+Eton Systems,556230-1365,Bergkantsgatan 8,Borås,506 49,57.752631,12.962876,28.22,Lifting and handling equipment,0.75,unknown,0,16.6,dry_van,True,87349.0,50000 - 99999,31,6,0.0025,osm,0
+Starsprings,556159-3384,Björkvägen 3,Herrljunga,524 32,58.074399,13.01667,31.00,,0.5,unknown,0,51.5,dry_van,True,26423.0,20000 - 49999,2,5,0.0002,osm,8
+Bogelack AB,556710-7379,Hillaredsvägen 12,Ulricehamn,523 38,57.800638,13.442748,25.51,,0.5,unknown,0,6.8,dry_van,True,84479.0,50000 - 99999,48,2,0.0038,osm,0
+Ulricehamns Fixturteknik AB,556567-7035,Hillaredsvägen 8,Ulricehamn,523 38,57.802227,13.441483,25.63,,0.5,unknown,0,8.1,dry_van,True,4651.0,3000 - 4999,2,4,0.0002,osm,0
+Svetsen,556302-1830,Grev Turegatan 12 a,Stockholm,114 46,59.335854,18.076526,58.13,,0.5,unknown,0,5.9,dry_van,True,1455.0,1000 - 1499,,,0.0,osm,2
+Linet,556732-5229,Vallgatan 5,Solna,170 67,59.379826,18.007969,46.46,"Wholesale: consumer electronics, textiles",0.85,unknown,0,14.3,dry_van,True,47117.0,20000 - 49999,7,7,0.0006,osm,4
+Haga Galvanisering,556435-1905,"Hagaleden 35 300 04, Halmstad",Jönköping,554 74,57.759476,14.140297,24.43,,0.5,unknown,0,3.0,dry_van,True,13610.0,10000 - 19999,13,3,0.001,osm,0
+Ahnviks Papper,556212-4437,Företagsgatan 40,Borås,504 64,57.708418,12.849692,46.86,,0.85,unknown,0,6.3,dry_van,True,426688.0,100000 - 499999,48,37,0.0038,osm,9
+Nybodadepån,556762-7160,Hälsingegatan 49,Stockholm,113 31,59.347009,18.038052,33.17,,0.5,unknown,0,5.2,dry_van,True,1660164.0,1000000 - 4999999,580,1,0.0464,osm,0
+PipeLife Sverige,556087-0429,Industrivägen 1,Ljung,524 41,57.981023,13.055333,22.21,,0.5,unknown,0,48.4,dry_van,True,1184107.0,1000000 - 4999999,283,64,0.0226,osm,2
+Vida AB,556821-4448,Fatburs Brunnsgata 32,Stockholm,118 28,59.313564,18.066816,85.52,,0.5,unknown,0,8.4,dry_van,True,56.0,1 - 49,1,,0.0001,osm,0
+Habil AB,556666-7720,,,,57.784088,14.230031,47.81,,0.5,unknown,0,2.7,dry_van,True,114766.0,50000 - 99999,,430,0.0,osm,9
+Fazer Bageri,556219-9363,Kartåsgatan 3 a,Lidköping,531 40,58.488802,13.196653,10.71,Bakery products,0.6,unknown,0,57.6,food,False,1237260.0,1000000 - 4999999,463,22,0.037,osm,10
+Dagab,556004-7903,Solnavägen 4,Stockholm,113 65,59.346748,18.032638,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,0,4.4,dry_van,True,76453039.0,> 10000000,2942,533,0.2354,osm,0
+Babyshop Logistics,559005-4440,Gävlegatan 16,Stockholm,113 30,59.34583,18.036595,52.25,,1.0,unknown,0,4.7,dry_van,True,621.0,< 1,,,0.0,osm,8
+Roslagsvatten,556142-2394,Sågvägen 2,Åkersberga,184 40,59.478972,18.29134,36.00,,0.5,unknown,0,59.0,dry_van,True,835590.0,500000 - 999999,214,89,0.0171,osm,9
+Sandatex,556554-3682,Elementgatan 12,Borås,504 64,57.702714,12.83094,46.41,"Wholesale: consumer electronics, textiles",0.85,warehouse,0,4.0,dry_van,True,103301.0,100000 - 499999,9,8,0.0007,osm,0
+Brunngård,556233-2238,Elementgatan 10,Borås,504 64,57.702273,12.828931,46.42,"Wholesale: consumer electronics, textiles",0.85,warehouse,0,4.0,dry_van,True,104224.0,50000 - 99999,24,15,0.0019,osm,8
+AD Center,556420-8147,Norra Stigamovägen,Jönköping,55592,57.651179,14.190095,,,,unknown,0,23.6,unknown,True,13.0,,,,0.0,osm,8
+Konradssons Kakel,556262-3636,Fridhemsvägen 18,Jönköping,553 02,57.760987,14.165259,46.83,,0.85,unknown,0,4.7,dry_van,True,233239.0,100000 - 499999,55,6,0.0044,osm,0
+Danx,556723-3118,Månskärsvägen 5,Kungens Kurva,141 75,59.264866,17.906647,52.26,,1.0,unknown,0,1.6,dry_van,True,600946.0,500000 - 999999,189,30,0.0151,osm,5
+Odonet,559043-4931,Krouthéns Gata 6,Linköping,582 55,58.41914,15.613101,74.99,,0.5,unknown,0,7.2,dry_van,True,1700.0,1500 - 2999,,1,0.0,osm,9
+Finnvedens lastvagnar,556055-6515,Kraftgatan 13,Jönköping,553 02,57.746717,14.161963,46.71,Wholesale: other specialised,0.85,unknown,0,4.6,dry_van,True,1761889.0,1000000 - 4999999,259,462,0.0207,osm,0
+Xylem Water Solutions,556906-0899,Gesällvägen 33,Sundbyberg,174 53,59.379681,17.967961,46.64,"Wholesale: mining, construction materials",0.85,unknown,0,22.4,dry_van,True,1153290.0,1000000 - 4999999,274,17,0.0219,osm,0
+Blankaholms Varv AB,556846-1874,Nordenskiöldsgatan 17,Göteborg,413 09,57.692918,11.951022,68.20,,0.5,unknown,0,10.0,dry_van,True,,< 1,,,0.0,osm,0
+Stena Recycling AB,556132-1752,Fiskhamnsgatan 8 b,Göteborg,414 51,57.697484,11.921245,38.21,,0.5,unknown,0,13.2,dry_van,True,14049670.0,> 10000000,1698,306,0.1358,osm,4
+Tabergs Åkeri,556580-3672,Målövägen,,,57.683213,14.122855,49.41,Road freight transport,1.0,unknown,0,21.7,dry_van,True,120445.0,100000 - 499999,25,75,0.002,osm,0
+Ragn-Sells,556181-3550,Hästhovsvägen 7,Bro,197 34,59.518812,17.653731,49.41,Road freight transport,1.0,unknown,0,49.6,dry_van,True,8527.0,10000 - 19999,8,11,0.0006,osm,0
+Brenderup,556112-5302,Transportvägen 7,Jönköping,556 50,57.653229,14.199917,29.20,"Bodies, trailers, semi-trailers",0.9,unknown,0,24.4,dry_van,True,407919.0,100000 - 499999,92,7073,0.0074,osm,3
+Nimbus Boats,556903-6568,Björnslyckevägen 8 Lugnås,Mariestad,542 74,58.640631,13.698113,30.12,,0.5,unknown,0,43.3,dry_van,True,834059.0,500000 - 999999,163,14,0.013,osm,0
+Fortum Waste Solutions,556129-9537,Norrtorp 112,Kumla,692 92,59.118995,15.280102,38.22,,0.5,unknown,0,59.0,dry_van,True,1289699.0,1000000 - 4999999,188,52,0.015,osm,0
+Stenmjölet,556864-9551,Siktgatan 7,Vällingby,162 50,59.370462,17.859765,68.32,,0.5,unknown,0,31.9,dry_van,True,1430.0,1000 - 1499,,2,0.0,osm,0
+Singeln,556980-2035,,Johanneshov,,59.372034,17.856313,68.20,,0.5,unknown,0,31.9,dry_van,True,1208.0,1000 - 1499,,,0.0,osm,0
+Spobik,556884-2388,Mogölsvägen,Jönköping,55475,57.767383,14.087712,64.21,,0.5,unknown,0,5.7,dry_van,True,104.0,100 - 199,,,0.0,osm,0
+Theofils,556154-8925,Mogölsvägen 26,Jönköping,554 75,57.769833,14.082796,46.84,,0.85,unknown,0,8.8,dry_van,True,143432.0,100000 - 499999,38,14,0.003,osm,0
+HTS Safety AB,556518-8637,Mogölsvägen 28,Jönköping,554 75,57.769417,14.081882,47.82,,0.5,unknown,0,8.8,dry_van,True,70185.0,50000 - 99999,33,7,0.0026,osm,0
+Dick's Åkeri,556267-4126,Vitmossevägen 8,Jönköping,554 75,57.765633,14.084291,49.41,Road freight transport,1.0,unknown,0,5.7,dry_van,True,55589.0,50000 - 99999,23,49,0.0018,osm,0
+Skrotfrag,556159-6759,Stokkebyes Kvarnväg 15,Agnesberg,424 38,57.78835,12.010392,38.21,,0.5,unknown,0,24.4,dry_van,True,1642183.0,1000000 - 4999999,158,4880,0.0126,osm,7
+Källbergs Industri AB,556059-1769,Skövdevägen 25,Töreboda,545 31,58.697282,14.119589,10.89,Other food products,0.6,unknown,0,52.2,food,False,605056.0,500000 - 999999,78,,0.0062,osm,10
+Töreboda Blomkrukor AB,556743-8220,Skövdevägen 38,Töreboda,545 31,58.694928,14.115671,23.41,,0.5,unknown,0,52.2,dry_van,True,2405.0,1500 - 2999,3,2,0.0002,osm,1
+AB Hüllert Maskin,556469-7711,Torggatan 56,VARA,53450,58.25611,12.965132,46.63,"Wholesale: mining, construction materials",0.85,unknown,0,40.7,dry_van,True,167104.0,100000 - 499999,30,33,0.0024,osm,10
+Lalmek,556191-7120,Ånaryd 2,Gränna,563 93,57.934208,14.401655,28.22,Lifting and handling equipment,0.75,unknown,0,10.9,dry_van,True,45029.0,20000 - 49999,30,4,0.0024,osm,0
+Toyota Material Handling Manufacturing Sweden AB,556198-2868,Svarvargatan 8,Mjölby,595 35,58.319741,15.108937,28.22,Lifting and handling equipment,0.75,unknown,0,4.8,dry_van,True,13587363.0,> 10000000,2005,23,0.1604,osm,0
+Labbet,556750-4914,Drivbänksvägen 74,Hässelby,165 74,59.382412,17.821587,71.12,,0.5,unknown,0,39.3,dry_van,True,8343.0,5000 - 9999,2,6,0.0002,osm,0
+Sjömannen,556703-3120,Vallgatan 3,Solna,170 67,59.37908,18.008619,68.20,,0.5,unknown,0,12.8,dry_van,True,32344.0,20000 - 49999,,,0.0,osm,7
+Bahnhof,556519-9493,Sveavägen 41,Stockholm,111 34,59.338769,18.060137,61.10,,0.5,warehouse,0,3.8,dry_van,True,2017251.0,1000000 - 4999999,266,34,0.0213,osm,9
+Sdbc,556917-7099,Bredkärrsgatan 10,Tranås,573 92,58.029845,14.947637,95.32,,0.5,warehouse,0,38.3,dry_van,True,609560.0,500000 - 999999,35,13,0.0028,osm,4
+Cementa,556013-5864,Marieviksgatan 25,Stockholm,117 60,59.308911,18.02994,23.51,,0.5,unknown,0,3.2,dry_van,True,3101761.0,1000000 - 4999999,349,70,0.0279,osm,0
+Tången,556628-5416,Styrsö Hamnväg 30,Styrsö,430 84,57.618347,11.76851,47.11,,0.5,unknown,0,32.9,dry_van,True,27371.0,20000 - 49999,7,2,0.0006,osm,0
+Atea,556448-0282,Kronborgsgränd 1,Kista,164 46,59.39814,17.948,62.20,,0.5,unknown,0,22.8,dry_van,True,12607751.0,> 10000000,2730,1,0.2184,osm,0
+Gasturbin,556974-6034,,Trollhättan,,58.678287,17.127422,68.20,,0.5,unknown,0,25.8,dry_van,True,2752.0,1500 - 2999,,,0.0,osm,0
+Port & Industriservice,556360-9030,Tuvevägen 37,Göteborg,417 05,57.736056,11.942503,43.21,,0.5,unknown,0,19.2,dry_van,True,9904.0,5000 - 9999,4,6,0.0003,osm,7
+Tibnor AB,556004-4447,Sundbybergsvägen 1 a,Solna,171 73,59.498509,16.03597,46.82,,0.85,unknown,0,54.0,dry_van,True,4281000.0,1000000 - 4999999,328,12,0.0262,osm,8
+Byggnads,556075-0787,Vasavägen 78,Lidingö,181 41,59.359085,18.160016,70.20,,0.5,unknown,0,22.0,dry_van,True,,100 - 199,2,1,0.0002,osm,10
+Volvo Group Trucks Operations,556000-0753,Herkulesgatan 72,Göteborg,417 10,57.712578,11.926588,29.10,Manufacture of motor vehicles,0.9,unknown,0,17.8,dry_van,True,28228342.0,> 10000000,4661,17,0.3729,osm,7
+Momento AB,556475-6848,Kungsvägen 68,Flen,642 34,59.056352,16.615652,25.63,,0.5,unknown,0,41.2,dry_van,True,59751.0,50000 - 99999,33,4,0.0026,osm,1
+Företagsby,556176-9521,,Vallentuna,,59.040186,16.591383,68.20,,0.5,unknown,0,43.8,dry_van,True,15271.0,10000 - 19999,4,10,0.0003,osm,0
+Energihamnen,556008-2553,Emigrantvägen 2 b,Göteborg,414 51,57.700033,11.930707,52.24,Cargo handling,1.0,unknown,0,12.2,dry_van,True,1083000.0,500000 - 999999,165,10,0.0132,osm,0
+torn,556418-7309,Jungfrugatan 55,Stockholm,115 31,59.343231,18.086384,85.10,,0.5,unknown,0,10.4,dry_van,True,29437.0,50000 - 99999,36,,0.0029,osm,3
+Amazon Web Services,556833-3503,Malmskillnadsgatan 36,Stockholm,111 57,59.332973,18.066547,62.10,,0.5,unknown,0,5.0,dry_van,True,1920085.0,1000000 - 4999999,98,1,0.0078,osm,0
+Mullsjö Brunnsborrningar,556716-9031,Borrgatan 1,Mullsjö,565 33,57.910135,13.860274,42.21,,0.5,warehouse,0,26.7,dry_van,True,34953.0,20000 - 49999,14,28,0.0011,osm,0
+Textil Tryckeri AB,556605-5629,Vimarkagatan 4,Linköping,582 54,58.411197,15.646582,13.30,,0.5,unknown,0,8.7,dry_van,True,848.0,700 - 999,1,1,0.0001,osm,0
+Sableline Sweden,556573-8902,Stora vägen,Gällstad,52361,57.675616,13.465235,46.72,Wholesale: other specialised,0.85,unknown,0,27.8,dry_van,True,12516.0,1 - 49,6,2,0.0005,osm,0
+Hobby Reklam,556172-8063,Ulricehamnsvägen 1,Gällstad,523 60,57.667518,13.432023,13.30,,0.5,unknown,0,28.6,dry_van,True,15129.0,10000 - 19999,10,,0.0008,osm,7
+LN:s Mekaniska Verkstad,556693-3023,Torhult,Ulricehamn,523 91,57.766039,13.734779,25.53,,0.5,unknown,0,4.2,dry_van,True,4628.0,3000 - 4999,6,,0.0005,osm,0
+Haglund Industri AB,556293-9826,Stora Vägen 8,Gällstad,523 61,57.675723,13.460318,28.25,,0.75,unknown,0,27.8,dry_van,True,225407.0,100000 - 499999,129,17,0.0103,osm,7
+Lager 157 AB,556549-2690,Ulricehamnsvägen 12,Gällstad,523 60,57.674263,13.430838,47.71,,0.5,warehouse,0,29.3,dry_van,True,3123283.0,1000000 - 4999999,719,26,0.0575,osm,0
+Engtex AB,556042-9986,Industrivägen 32,ULRICEHAMN,52390,57.839138,13.42441,13.91,,0.5,unknown,0,16.2,dry_van,True,231175.0,100000 - 499999,66,15,0.0053,osm,0
+Brinks Träindustri AB,556184-1015,Industrivägen 23,Ulricehamn,523 90,57.838682,13.423055,16.11,,0.5,unknown,0,15.4,dry_van,True,129592.0,100000 - 499999,15,4,0.0012,osm,0
+Perssons Bygg & Smide AB,556598-7228,Svarvaregatan 20,Ulricehamn,523 90,57.83266,13.426307,41.00,,0.5,unknown,0,13.7,dry_van,True,80277.0,50000 - 99999,21,12,0.0017,osm,6
+Nimo AB,556138-1582,Industrigatan 4,Hova,548 31,58.849919,14.216196,27.51,,0.5,unknown,0,40.2,dry_van,True,266668.0,100000 - 499999,117,10,0.0094,osm,0
+Höglands Logistik,556650-7439,Logistikgatan 3,Nässjö,571 34,57.679432,14.694893,49.41,Road freight transport,1.0,warehouse,0,55.7,dry_van,True,113769.0,100000 - 499999,41,43,0.0033,osm,0
+Carspect,556774-1110,Ulvsundavägen 106 c,Bromma,168 67,59.345914,17.959975,71.20,,0.5,unknown,0,14.9,dry_van,True,426170.0,100000 - 499999,330,2,0.0264,osm,1
+Lantmännen Unibake,556186-7796,Sliparevägen 1,Örebro,703 75,59.311605,15.224837,10.71,Bakery products,0.6,unknown,0,42.8,food,False,2223272.0,1000000 - 4999999,336,58,0.0269,osm,4
+Elrond Komponent AB,556336-8868,Regulatorvägen 9 a,Huddinge,141 49,59.221598,17.962926,46.14,Wholesale: agricultural raw materials,0.85,unknown,0,14.4,dry_van,True,89374.0,50000 - 99999,10,10,0.0008,osm,0
+Arnold Karlsson Bil AB,556122-4188,Regulatorvägen 7,Huddinge,141 49,59.222121,17.962575,47.81,,0.5,unknown,0,13.7,dry_van,True,32215.0,20000 - 49999,3,158,0.0002,osm,0
+Vätterbygdens Kran,556334-5858,Hagaleden 31,Jönköping,554 74,57.759548,14.142808,77.39,,0.5,unknown,0,5.2,dry_van,True,43025.0,20000 - 49999,25,43,0.002,osm,0
+Volkswagen Group Sverige AB,556084-0968,Hantverksv. 9,Södertälje,151 88,59.181559,17.5867,46.18,Wholesale: agricultural raw materials,0.85,unknown,0,15.1,dry_van,True,33108384.0,> 10000000,485,23793,0.0388,osm,0
+Allblästring AB,556356-9283,Fräsarvägen 5 b,Skogås,142 50,59.200365,18.124388,25.51,,0.5,unknown,0,26.6,dry_van,True,76813.0,50000 - 99999,28,47,0.0022,osm,10
+Hyreslandslaget,556913-2169,Svarvarvägen,Skogås,142 50,59.20218,18.124482,,,,unknown,0,26.1,unknown,True,146493.0,,37,,0.003,osm,8
+Energihuset,556214-5655,,Norrköping,,59.010021,16.204937,46.84,,0.85,unknown,0,50.4,dry_van,True,561.0,300 - 499,,1,0.0,osm,6
+Björshult Skrot & Mek AB,556639-6940,,Nyköping,,58.709317,16.996393,46.87,,0.85,unknown,0,12.6,dry_van,True,3824.0,3000 - 4999,3,192,0.0002,osm,0
+Rubena Produkter AB,556305-9491,Rothoffkärrsvägen 20,Alingsås,441 42,57.910051,12.51734,28.29,,0.75,unknown,0,41.3,dry_van,True,8736.0,5000 - 9999,8,3,0.0006,osm,2
+Stenhöga,556994-3748,,Stockholm,,59.357338,17.978214,68.20,,0.5,unknown,0,19.7,dry_van,True,100615.0,50000 - 99999,,,0.0,osm,3
+Wettersol AB,559152-0415,Tallvägen 4,Bankeryd,564 35,57.869018,14.113573,43.21,,0.5,unknown,0,22.2,dry_van,True,56637.0,50000 - 99999,30,37,0.0024,osm,2
+Solar centrallager,556241-0406,Gullbergs Strandgata 15,GÖTEBORG,41104,57.715769,11.973807,46.43,"Wholesale: consumer electronics, textiles",0.85,warehouse,0,7.4,dry_van,True,3415370.0,1000000 - 4999999,512,8,0.041,osm,5
+Ljungsarps Mekaniska,556910-2345,Genhöve,Ljungsarp,514 55,57.568537,13.627124,25.99,,0.5,unknown,0,29.7,dry_van,True,73408.0,50000 - 99999,38,5,0.003,osm,7
+Lidhs Trådbockning,556555-5447,Jönköpingsvägen 21,Ljungsarp,514 55,57.566906,13.594414,25.53,,0.5,unknown,0,27.7,dry_van,True,2528.0,1500 - 2999,2,2,0.0002,osm,0
+IGEMS,556702-5993,Teknikgatan 3,Borås,504 62,57.716865,12.897752,62.20,,0.5,unknown,0,4.7,dry_van,True,28499.0,20000 - 49999,11,2,0.0009,osm,2
+Logistikpartner AB,556401-3596,Metallvägen 6,Åsbro,694 60,58.999644,15.044066,70.20,,0.5,warehouse,0,51.3,dry_van,True,201700.0,100000 - 499999,120,14,0.0096,osm,4
+Götene schakt,556132-4145,Stavgatan 8,Götene,533 34,58.521832,13.452248,43.12,,0.5,unknown,0,49.0,dry_van,True,1346.0,1000 - 1499,1,5,0.0001,osm,0
+Söders Stenhuggeri AB,556121-5160,Hedev. 49-53,KINNA,511 58,57.498182,12.696854,23.70,,0.5,unknown,0,41.4,dry_van,True,7710.0,5000 - 9999,7,6,0.0006,osm,10
+SAAB AB,556102-2822,Frösundaviks Allé 1,Solna,169 70,59.371479,18.023909,77.11,,0.5,unknown,0,14.0,dry_van,True,216133.0,100000 - 499999,72,1172,0.0058,osm,10
+G Rent,556884-2206,Ågatan 11,Anderstorp,334 32,57.281481,13.6172,77.39,,0.5,unknown,0,58.2,dry_van,True,18507.0,10000 - 19999,8,49,0.0006,osm,6
+Restins Nossebro AB,556265-4219,Södra Vägen 30,Nossebro,465 31,58.184796,12.727792,28.25,,0.75,unknown,0,59.6,dry_van,True,1515.0,1000 - 1499,2,1,0.0002,osm,6
+Vättersvets,556170-6192,Ånaryd 4,Gränna,56393,57.935272,14.402416,25.53,,0.5,unknown,0,11.7,dry_van,True,7919.0,5000 - 9999,8,8,0.0006,osm,0
+Veoneer,559131-0858,,,,58.03873,12.794581,70.10,,0.5,unknown,0,36.7,dry_van,True,371311.0,100000 - 499999,,2,0.0,osm,1
+Thunderful,559154-8721,Kvarnbergsgatan 2,Göteborg,411 05,57.708673,11.963149,58.21,,0.5,unknown,0,10.9,dry_van,True,116803.0,100000 - 499999,25,,0.002,osm,8
+Dollar Store,556537-1662,Borgarfjordsgatan 18,Kista,164 40,59.406704,17.943073,47.55,,0.5,warehouse,0,25.7,dry_van,True,4976606.0,1000000 - 4999999,1274,34,0.1019,osm,0
+Flens Byggelement AB,556384-2037,Blockvägen 2,Flen,642 91,59.07931,16.60625,16.23,,0.5,unknown,0,43.8,dry_van,True,102933.0,100000 - 499999,50,7,0.004,osm,8
+Borås Energi och Miljö,556527-5590,Västerlånggatan 10,Borås,503 30,57.722218,12.937758,38.11,,0.5,unknown,0,3.2,dry_van,True,1382696.0,1000000 - 4999999,377,76,0.0302,osm,7
+Gladö,556288-8015,Solängsvägen 9,Skogås,142 91,59.175495,18.09808,68.20,,0.5,unknown,0,30.2,dry_van,True,1505.0,1500 - 2999,1,1,0.0001,osm,0
+Hedströms Åkeri i Svenljunga AB,556267-5305,Spolaregatan 4,Svenljunga,512 53,57.506488,13.10502,49.41,Road freight transport,1.0,unknown,0,51.4,dry_van,True,64785.0,50000 - 99999,23,47,0.0018,osm,5
+Prefabtrappan,559147-1734,Ölltorps Industriområde Östra 21,Herrljunga,524 33,58.087473,13.009659,23.61,,0.5,unknown,0,51.4,dry_van,True,78657.0,50000 - 99999,20,1,0.0016,osm,9
+EPC Sverige AB,556588-7857,Hugelsta,Eskilstuna,635 02,59.366663,16.62663,20.59,Other chemical products,0.3,unknown,0,59.2,hazmat,False,355767.0,100000 - 499999,60,63,0.0048,osm,8
+Trångsunds Mark,556526-3422,Betonvägen 7 Portnr 12,Skogås,142 50,59.186765,18.112304,68.20,,0.5,unknown,0,28.5,dry_van,True,3407.0,3000 - 4999,1,3,0.0001,osm,0
+Lagerservice,556124-0630,Elektronikhöjden 22,Järfälla,175 43,59.40858,17.830937,49.41,Road freight transport,1.0,warehouse,0,40.3,dry_van,True,195912.0,100000 - 499999,101,53,0.0081,osm,5
+RL Svets & Smide AB,559130-4687,Krokvägen 9,Vaggeryd,567 32,57.510414,14.163892,25.53,,0.5,unknown,0,48.7,dry_van,True,15579.0,10000 - 19999,7,6,0.0006,osm,0
+Marksöm AB,556643-1713,Djupadal 6,Gånghester,507 71,57.6954,13.043076,13.99,,0.5,unknown,0,14.7,dry_van,True,19569.0,10000 - 19999,4,2,0.0003,osm,0
+DHL Supply Chain,556069-8473,Björnstigen 85,Solna,170 73,59.378867,18.025908,52.26,,1.0,warehouse,0,13.7,dry_van,True,1333517.0,1000000 - 4999999,545,4,0.0436,osm,5
+DB Schenker terminal,,,Jönköping,,57.74,14.2,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,,,,,0.0,seed,4
+Catena Ingelsta,,,Norrköping,,58.57,16.15,52.10,Warehousing and storage,1.0,3pl,,11.3,dry_van,True,,,,,0.0,seed,10
+Volvo Cars Torslanda,,,Gothenburg,,57.72,11.97,29.10,Manufacture of motor vehicles,0.9,manufacture,,13.6,dry_van,True,,,,,0.0,seed,7
+Scania Södertälje,556773-0840,,Södertälje,,59.19,17.63,33.20,,0.5,manufacture,,8.8,dry_van,True,166107.0,100000 - 499999,,,0.0,seed,0
 Volvo Trucks Gothenburg,,,Gothenburg,,57.715,11.945,29.10,Manufacture of motor vehicles,0.9,manufacture,,14.7,dry_van,True,,,,,0.0,seed,0
-Volvo Penta,556417-4059,Täbyvägen 69,Täby,187 46,59.448257,18.033757,46.64,"Wholesale: mining, construction materials",0.85,manufacture,,35.0,dry_van,True,2841.0,1500 - 2999,1,2,0.0001,seed,0
 SKF Gothenburg,,,Gothenburg,,57.727,12.008,28.15,"Bearings, gears, driving elements (e.g. SKF)",0.75,manufacture,,7.7,dry_van,True,,,,,0.0,seed,0
-IKEA DC Eskilstuna,,,Eskilstuna,,59.36,16.48,46.49,"Wholesale: consumer electronics, textiles",0.85,warehouse,,56.2,dry_van,True,,,,,0.0,seed,3
-Elgiganten DC,,,Jönköping,,57.78,14.16,46.43,"Wholesale: consumer electronics, textiles",0.85,warehouse,,6.4,dry_van,True,,,,,0.0,seed,6
+IKEA DC Eskilstuna,,,Eskilstuna,,59.36,16.48,46.49,"Wholesale: consumer electronics, textiles",0.85,warehouse,,56.2,dry_van,True,,,,,0.0,seed,0
+Elgiganten DC,,,Jönköping,,57.78,14.16,46.43,"Wholesale: consumer electronics, textiles",0.85,warehouse,,6.4,dry_van,True,,,,,0.0,seed,0
 PostNord Jönköping terminal,,,Jönköping,,57.75,14.18,52.10,Warehousing and storage,1.0,3pl,,8.4,dry_van,True,,,,,0.0,seed,0
 DHL Jönköping,,,Jönköping,,57.76,14.21,52.10,Warehousing and storage,1.0,3pl,,27.7,dry_van,True,,,,,0.0,seed,0
-DSV Jönköping,,,Jönköping,,57.73,14.22,52.10,Warehousing and storage,1.0,3pl,,23.6,dry_van,True,,,,,0.0,seed,2
-Axfood DC Jönköping,,,Jönköping,,57.77,14.13,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,,7.1,food,False,,,,,0.0,seed,0
-ICA Kungälv DC,,,Kungälv,,57.87,11.97,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,,43.5,food,False,,,,,0.0,seed,0
-PostNord Norrköping terminal,,,Norrköping,,58.59,16.17,52.10,Warehousing and storage,1.0,3pl,,11.9,dry_van,True,,,,,0.0,seed,10
+DSV Jönköping,,,Jönköping,,57.73,14.22,52.10,Warehousing and storage,1.0,3pl,,23.6,dry_van,True,,,,,0.0,seed,5
+Axfood DC Jönköping,,,Jönköping,,57.77,14.13,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,,7.1,food,False,,,,,0.0,seed,9
+ICA Kungälv DC,,,Kungälv,,57.87,11.97,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,,43.5,food,False,,,,,0.0,seed,2
+PostNord Norrköping terminal,,,Norrköping,,58.59,16.17,52.10,Warehousing and storage,1.0,3pl,,11.9,dry_van,True,,,,,0.0,seed,0
 Toyota Material Handling,556291-0298,,Stockholm,,58.33,15.13,33.12,,0.5,manufacture,,8.8,dry_van,True,23639.0,10000 - 19999,4,4,0.0003,seed,0
-Saab Linköping,,,Linköping,,58.41,15.68,30.30,,0.5,manufacture,,12.6,dry_van,True,,,,,0.0,seed,0
-PostNord Stockholm terminal,,,Stockholm,,59.37,17.97,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,,,,,0.0,seed,0
+Saab Linköping,,,Linköping,,58.41,15.68,30.30,,0.5,manufacture,,12.6,dry_van,True,,,,,0.0,seed,4
+PostNord Stockholm terminal,,,Stockholm,,59.37,17.97,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,,,,,0.0,seed,8
 DHL Stockholm Västberga,,,Stockholm,,59.3,18.0,52.10,Warehousing and storage,1.0,3pl,,4.4,dry_van,True,,,,,0.0,seed,0
-Bring Stockholm,,,Stockholm,,59.35,17.95,52.10,Warehousing and storage,1.0,3pl,,24.5,dry_van,True,,,,,0.0,seed,2
-AstraZeneca Södertälje,556011-7482,Forskargatan 18,Södertälje,151 36,59.202518,17.618774,21.20,Pharmaceutical preparations,0.4,manufacture,,12.9,pharma,False,225240000.0,> 10000000,7543,10,0.4,seed,10
-Gothenburg Port logistics,,,Gothenburg,,57.706,11.97,52.24,Cargo handling,1.0,3pl,,0.0,dry_van,True,,,,,0.0,seed,6
-Maersk Gothenburg terminal,,,Gothenburg,,57.7,11.93,52.24,Cargo handling,1.0,3pl,,12.2,dry_van,True,,,,,0.0,seed,2
+Bring Stockholm,,,Stockholm,,59.35,17.95,52.10,Warehousing and storage,1.0,3pl,,24.5,dry_van,True,,,,,0.0,seed,0
+Gothenburg Port logistics,,,Gothenburg,,57.706,11.97,52.24,Cargo handling,1.0,3pl,,0.0,dry_van,True,,,,,0.0,seed,0
+Maersk Gothenburg terminal,,,Gothenburg,,57.7,11.93,52.24,Cargo handling,1.0,3pl,,12.2,dry_van,True,,,,,0.0,seed,0
 Stena Line freight terminal,,,Gothenburg,,57.71,11.94,52.29,"Other transport support (forwarders, brokers)",1.0,3pl,,17.4,dry_van,True,,,,,0.0,seed,0
-DHL Alingsås,,,Alingsås,,57.93,12.53,52.10,Warehousing and storage,1.0,3pl,,39.5,dry_van,True,,,,,0.0,seed,0
+DHL Alingsås,,,Alingsås,,57.93,12.53,52.10,Warehousing and storage,1.0,3pl,,39.5,dry_van,True,,,,,0.0,seed,6
