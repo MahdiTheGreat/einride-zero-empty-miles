@@ -1,0 +1,7 @@
+company_name,org_number,address,city,postcode,lat,lon,sni_code,sni_activity,sni_weight,facility_type,facility_area_m2,detour_min,freight_type,compatible,source
+DB Schenker terminal,,,Jönköping,,57.74,14.2,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,seed
+Catena Ingelsta,,,Norrköping,,58.57,16.15,52.10,Warehousing and storage,1.0,3pl,,11.3,dry_van,True,seed
+Volvo Cars logistics,,,Gothenburg,,57.72,11.97,29.10,Manufacture of motor vehicles,0.9,manufacture,,13.6,dry_van,True,seed
+Scania parts,,,Södertälje,,59.19,17.63,29.10,Manufacture of motor vehicles,0.9,manufacture,,8.8,dry_van,True,seed
+IKEA supply DC,,,Eskilstuna,,59.36,16.48,46.49,"Wholesale: consumer electronics, textiles",0.85,warehouse,,56.2,dry_van,True,seed
+Elgiganten DC,,,Jönköping,,57.78,14.16,46.43,"Wholesale: consumer electronics, textiles",0.85,warehouse,,6.4,dry_van,True,seed
