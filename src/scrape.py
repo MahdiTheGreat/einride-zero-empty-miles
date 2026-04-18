@@ -20,6 +20,8 @@ import re
 import time
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
 import requests
 from tqdm import tqdm
 
@@ -271,6 +273,33 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+CHARGING_NODES = [
+    {"name": "Rosersberg",  "lat": 59.833, "lon": 17.897, "type": "full"},
+    {"name": "Eskilstuna",  "lat": 59.366, "lon": 16.502, "type": "full"},
+    {"name": "Norrköping",  "lat": 58.570, "lon": 16.150, "type": "full"},
+    {"name": "Varberg",     "lat": 57.106, "lon": 12.251, "type": "full"},
+    {"name": "Borås",       "lat": 57.721, "lon": 12.940, "type": "small"},
+    {"name": "Ljungby",     "lat": 56.833, "lon": 13.933, "type": "small"},
+    {"name": "Markaryd",    "lat": 56.461, "lon": 13.594, "type": "small"},
+]
+
+
+def classify_charging_node(lat: float, lon: float) -> str:
+    """Return 'yes' (full station ≤20 km), 'near' (small station ≤20 km), or 'no'."""
+    if not lat or not lon:
+        return "no"
+    min_dist_km = float("inf")
+    nearest = CHARGING_NODES[0]
+    for node in CHARGING_NODES:
+        dist = haversine_m(lat, lon, node["lat"], node["lon"]) / 1000
+        if dist < min_dist_km:
+            min_dist_km = dist
+            nearest = node
+    if min_dist_km <= 20:
+        return "yes" if nearest["type"] == "full" else "near"
+    return "no"
+
+
 def _normalise_nace(code: str) -> str:
     """Convert ABPI 5-digit NACE format '52100' → SNI dot format '52.10'."""
     code = code.strip()
@@ -383,13 +412,20 @@ def _http_get(
     hdrs = {"User-Agent": USER_AGENT}
     if headers:
         hdrs.update(headers)
-    try:
-        resp = requests.get(url, params=params, headers=hdrs, timeout=timeout)
-        resp.raise_for_status()
-        return resp
-    except requests.RequestException as exc:
-        log.warning("HTTP GET %s failed: %s", url.split("?")[0], exc)
-        return None
+    for attempt in range(3):
+        try:
+            resp = requests.get(url, params=params, headers=hdrs, timeout=timeout)
+            if resp.status_code == 429:
+                wait = 2 ** (attempt + 1)
+                log.debug("HTTP 429 on %s — retrying in %ds", url.split("?")[0], wait)
+                time.sleep(wait)
+                continue
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as exc:
+            log.warning("HTTP GET %s failed: %s", url.split("?")[0], exc)
+            return None
+    return None
 
 
 def _abpi_authenticate() -> str:
@@ -598,122 +634,122 @@ def fill_missing_cities(candidates: list[dict], max_calls: int = 30) -> None:
 # ---------------------------------------------------------------------------
 
 
+ABPI_WORKERS = 3  # parallel threads for ABPI calls (3 balances speed vs burst limits)
+
+
+def _enrich_one(cand: dict) -> dict | None:
+    """Enrich a single candidate via ABPI. Returns enriched dict or None."""
+    if not cand.get("company_name"):
+        return None
+    if cand["source"] == "osm" and not looks_like_company(cand["company_name"]):
+        return None
+
+    org_number = cand.get("org_number") or ""
+    if not org_number:
+        resp = _abpi_get(f"{ABPI_BASE}/search", params={"query": cand["company_name"]})
+        if resp is None:
+            return None
+        try:
+            data = resp.json()
+            results = data.get("results", []) if isinstance(data, dict) else []
+        except ValueError:
+            return None
+        if not results:
+            return None
+        org_number = results[0].get("organization_number", "")
+        if not org_number:
+            return None
+
+    detail_resp = _abpi_get(f"{ABPI_BASE}/{org_number}/data")
+    if detail_resp is None:
+        return None
+    try:
+        detail = detail_resp.json()
+    except ValueError:
+        return None
+
+    cand["org_number"] = org_number
+
+    # SNI from nace_industries (preferred) or current_industry
+    sni_code = ""
+    nace = detail.get("nace_industries", [])
+    if isinstance(nace, list) and nace:
+        sni_code = _normalise_nace(nace[0].get("code", ""))
+    if not sni_code:
+        industry = detail.get("current_industry", {})
+        if isinstance(industry, dict):
+            sni_code = _normalise_nace(industry.get("code", ""))
+
+    if sni_code:
+        cand["sni_code"] = sni_code
+        cand["sni_activity"] = get_sni_activity(sni_code)
+        cand["sni_weight"] = get_sni_weight(sni_code)
+        ft = infer_freight_type(sni_code)
+        cand["freight_type"] = ft
+        cand["compatible"] = is_compatible(ft)
+
+    # Address
+    addresses = detail.get("addresses", {})
+    visitor = addresses.get("visitor_address", {}) if isinstance(addresses, dict) else {}
+    if isinstance(visitor, dict):
+        for field, key in [("address", "address_line"), ("postcode", "zip_code"), ("city", "post_place")]:
+            if visitor.get(key):
+                cand[field] = visitor[key]
+
+    # Coordinates
+    location = detail.get("location", {})
+    coord_list = location.get("coordinates", []) if isinstance(location, dict) else []
+    if coord_list and isinstance(coord_list, list):
+        c = coord_list[0]
+        if c.get("xcoordinate") and c.get("ycoordinate"):
+            cand["lon"] = round(float(c["xcoordinate"]), 6)
+            cand["lat"] = round(float(c["ycoordinate"]), 6)
+
+    # Financial / size fields
+    fin = detail.get("financial_summary") or {}
+    cand["revenue_sek"] = fin.get("revenue") or ""
+    cand["turnover_band"] = fin.get("estimated_turnover") or ""
+    cand["employee_count"] = detail.get("number_of_employees") or ""
+    cand["number_of_vehicles"] = detail.get("number_of_vehicles") or ""
+
+    return cand
+
+
 def enrich_abpi(candidates: list[dict]) -> list[dict]:
-    """Enrich OSM candidates with company data from ABPI.se.
+    """Enrich candidates with ABPI data using parallel workers.
 
     Returns only candidates that were successfully enriched (found in ABPI).
-    Non-OSM candidates (e.g. seed) are not touched here.
+    Non-OSM candidates (e.g. seed) that fail enrichment are kept anyway.
     """
     global _abpi_bearer_token  # noqa: PLW0603
-    # Attempt OAuth if credentials are available
     if ABPI_API_KEY and ABPI_EMAIL and ABPI_CLIENT_NAME and not _abpi_bearer_token:
         _abpi_bearer_token = _abpi_authenticate()
 
-    calls = 0
     enriched_indices: set[int] = set()
-    # Prioritise larger facilities (more likely to be valuable).
-    order = sorted(
-        range(len(candidates)),
-        key=lambda i: candidates[i].get("facility_area_m2", 0),
-        reverse=True,
-    )
+    pbar = tqdm(total=len(candidates), desc="ABPI enrichment", unit="co")
 
-    try:
-        for idx in tqdm(order, desc="ABPI enrichment", unit="co"):
-            cand = candidates[idx]
-            if not cand["company_name"]:
-                continue
-            if cand["source"] == "osm" and not looks_like_company(cand["company_name"]):
-                continue
-
-            # If we already have an org_number (e.g. from a previous enrichment), skip search
-            org_number = cand.get("org_number") or ""
-            if not org_number:
-                # Search
-                resp = _abpi_get(f"{ABPI_BASE}/search", params={"query": cand["company_name"]})
-                calls += 1
-                if resp is None:
-                    continue
-                try:
-                    data = resp.json()
-                    results = data.get("results", []) if isinstance(data, dict) else []
-                except ValueError:
-                    continue
-                if not results:
-                    log.debug("No ABPI results for: %s", cand["company_name"])
-                    continue
-
-                match = results[0]
-                org_number = match.get("organization_number", "")
-                if not org_number:
-                    continue
-
-            # Fetch details
-            detail_resp = _abpi_get(f"{ABPI_BASE}/{org_number}/data")
-            calls += 1
-            if detail_resp is None:
-                continue
+    with ThreadPoolExecutor(max_workers=ABPI_WORKERS) as pool:
+        future_to_idx = {pool.submit(_enrich_one, candidates[i]): i for i in range(len(candidates))}
+        for future in as_completed(future_to_idx):
+            idx = future_to_idx[future]
+            pbar.update(1)
             try:
-                detail = detail_resp.json()
-            except ValueError:
-                continue
+                result = future.result()
+                if result is not None:
+                    candidates[idx] = result
+                    enriched_indices.add(idx)
+            except AbpiRateLimited:
+                log.warning("ABPI 429 persistent for '%s' — skipping", candidates[idx].get("company_name", "?"))
+            except Exception as exc:  # noqa: BLE001
+                log.warning("ABPI worker error for '%s': %s", candidates[idx].get("company_name", "?"), exc)
 
-            cand["org_number"] = org_number
-            enriched_indices.add(idx)
+    pbar.close()
 
-            # SNI from nace_industries (preferred) or current_industry
-            sni_code = ""
-            nace = detail.get("nace_industries", [])
-            if isinstance(nace, list) and nace:
-                sni_code = _normalise_nace(nace[0].get("code", ""))
-            if not sni_code:
-                industry = detail.get("current_industry", {})
-                if isinstance(industry, dict):
-                    sni_code = _normalise_nace(industry.get("code", ""))
-
-            if sni_code:
-                cand["sni_code"] = sni_code
-                cand["sni_activity"] = get_sni_activity(sni_code)
-                cand["sni_weight"] = get_sni_weight(sni_code)
-                ft = infer_freight_type(sni_code)
-                cand["freight_type"] = ft
-                cand["compatible"] = is_compatible(ft)
-
-            # Address
-            addresses = detail.get("addresses", {})
-            visitor = addresses.get("visitor_address", {}) if isinstance(addresses, dict) else {}
-            if isinstance(visitor, dict):
-                for field, key in [("address", "address_line"), ("postcode", "zip_code"), ("city", "post_place")]:
-                    if visitor.get(key):
-                        cand[field] = visitor[key]
-
-            # Coordinates
-            location = detail.get("location", {})
-            coord_list = location.get("coordinates", []) if isinstance(location, dict) else []
-            if coord_list and isinstance(coord_list, list):
-                c = coord_list[0]
-                if c.get("xcoordinate") and c.get("ycoordinate"):
-                    cand["lon"] = round(float(c["xcoordinate"]), 6)
-                    cand["lat"] = round(float(c["ycoordinate"]), 6)
-
-            # Financial / size fields
-            fin = detail.get("financial_summary") or {}
-            cand["revenue_sek"] = fin.get("revenue") or ""
-            cand["turnover_band"] = fin.get("estimated_turnover") or ""
-            cand["employee_count"] = detail.get("number_of_employees") or ""
-            cand["number_of_vehicles"] = detail.get("number_of_vehicles") or ""
-
-            time.sleep(1.0)  # 1 req/s to stay under undocumented Cloudflare burst limit
-
-    except AbpiRateLimited:
-        log.warning("ABPI rate limit hit — stopping enrichment, keeping %d enriched so far", len(enriched_indices))
-
-    # Keep only enriched OSM candidates; drop those ABPI couldn't find
-    not_enriched = sum(1 for i in order if candidates[i]["source"] == "osm" and i not in enriched_indices)
+    not_enriched = sum(1 for i in range(len(candidates)) if candidates[i]["source"] == "osm" and i not in enriched_indices)
     result = [c for i, c in enumerate(candidates) if c["source"] != "osm" or i in enriched_indices]
     log.info(
-        "ABPI enrichment done — %d API calls, %d enriched, %d OSM candidates dropped (no ABPI match)",
-        calls, len(enriched_indices), not_enriched,
+        "ABPI enrichment done — %d enriched, %d OSM candidates dropped (no ABPI match)",
+        len(enriched_indices), not_enriched,
     )
     return result
 
@@ -735,6 +771,25 @@ def _osrm_route_duration(waypoints: list[tuple[float, float]]) -> float | None:
         return None
 
 
+OSRM_WORKERS = 5  # parallel threads for OSRM calls
+
+
+def _compute_one_detour(cand: dict, base_duration: float) -> tuple[dict, float]:
+    """Compute detour for a single candidate. Returns (cand, detour_min)."""
+    if not cand.get("lat") or not cand.get("lon"):
+        return cand, 0.0
+    dur = _osrm_route_duration(
+        [
+            (GOTHENBURG_LON, GOTHENBURG_LAT),
+            (cand["lon"], cand["lat"]),
+            (STOCKHOLM_LON, STOCKHOLM_LAT),
+        ]
+    )
+    if dur is not None:
+        return cand, round((dur - base_duration) / 60, 1)
+    return cand, 999.0
+
+
 def compute_detours(candidates: list[dict]) -> list[dict]:
     base = _osrm_route_duration(
         [(GOTHENBURG_LON, GOTHENBURG_LAT), (STOCKHOLM_LON, STOCKHOLM_LAT)]
@@ -744,21 +799,22 @@ def compute_detours(candidates: list[dict]) -> list[dict]:
         return candidates
     log.info("Base route duration: %.1f min", base / 60)
 
-    for cand in tqdm(candidates, desc="OSRM detours", unit="rt"):
-        if not cand.get("lat") or not cand.get("lon"):
-            continue
-        dur = _osrm_route_duration(
-            [
-                (GOTHENBURG_LON, GOTHENBURG_LAT),
-                (cand["lon"], cand["lat"]),
-                (STOCKHOLM_LON, STOCKHOLM_LAT),
-            ]
-        )
-        if dur is not None:
-            cand["detour_min"] = round((dur - base) / 60, 1)
-        else:
-            cand["detour_min"] = 999.0
-        time.sleep(0.2)
+    pbar = tqdm(total=len(candidates), desc="OSRM detours", unit="rt")
+    with ThreadPoolExecutor(max_workers=OSRM_WORKERS) as pool:
+        future_to_idx = {
+            pool.submit(_compute_one_detour, candidates[i], base): i
+            for i in range(len(candidates))
+        }
+        for future in as_completed(future_to_idx):
+            idx = future_to_idx[future]
+            pbar.update(1)
+            try:
+                _, detour = future.result()
+                candidates[idx]["detour_min"] = detour
+            except Exception as exc:  # noqa: BLE001
+                log.warning("OSRM error for '%s': %s", candidates[idx].get("company_name", "?"), exc)
+                candidates[idx]["detour_min"] = 999.0
+    pbar.close()
 
     return candidates
 
@@ -847,7 +903,8 @@ def filter_candidates(candidates: list[dict]) -> list[dict]:
     for cand in candidates:
         if not cand.get("lat") or not cand.get("lon"):
             continue
-        if cand.get("detour_min", 999) > 60:
+        detour = cand.get("detour_min", 999)
+        if (float(detour) if detour != "" else 999) > 60:
             continue
         name = str(cand.get("company_name", "")).lower().strip()
         if not name or name in GENERIC_NAMES:
