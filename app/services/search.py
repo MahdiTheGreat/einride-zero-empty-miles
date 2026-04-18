@@ -284,6 +284,11 @@ def build_candidate(row: dict) -> Optional[Candidate]:
 
     candidate_id = _slugify(name)
 
+    facility_type = row.get("facility_type", "") or ""
+    freight_type = row.get("freight_type", "") or ""
+    sni_activity = get_sni_activity(sni_code) or row.get("sni_activity", "") or ""
+    source = row.get("source", "") or ""
+
     return Candidate(
         id=candidate_id,
         name=name,
@@ -316,6 +321,11 @@ def build_candidate(row: dict) -> Optional[Candidate]:
         ),
         reasons=reasons,
         contact=None,
+        facility_type=facility_type or None,
+        freight_type=freight_type or None,
+        sni_code=sni_code or None,
+        sni_activity=sni_activity or None,
+        source=source or None,
     )
 
 

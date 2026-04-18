@@ -169,6 +169,13 @@ class Candidate(BaseModel):
     reasons: List[str] = []
     contact: Optional[Contact] = None
 
+    # Display fields for frontend
+    facility_type: Optional[str] = None
+    freight_type: Optional[str] = None
+    sni_code: Optional[str] = None
+    sni_activity: Optional[str] = None
+    source: Optional[str] = None
+
 
 class SearchResponse(BaseModel):
     search_id: str

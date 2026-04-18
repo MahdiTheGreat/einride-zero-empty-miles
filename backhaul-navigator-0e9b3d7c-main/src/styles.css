@@ -1,0 +1,274 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-eco: var(--eco);
+  --color-eco-foreground: var(--eco-foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-panel: var(--panel);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-forest: var(--forest);
+  --color-forest-foreground: var(--forest-foreground);
+  --color-pale: var(--pale);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Einride brand palette — light/default */
+  --forest: oklch(0.18 0.02 145);
+  --forest-foreground: oklch(0.92 0.06 145);
+
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.18 0 0);
+  --surface: oklch(1 0 0);
+  --surface-foreground: oklch(0.18 0 0);
+  --panel: oklch(1 0 0);
+  --panel-foreground: oklch(0.18 0 0);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0 0);
+
+  --primary: oklch(0.27 0.04 145);
+  --primary-foreground: oklch(0.92 0.06 145);
+
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.18 0 0);
+
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.42 0 0);
+
+  --accent: oklch(0.96 0.03 145);
+  --accent-foreground: oklch(0.27 0.04 145);
+  --pale: oklch(0.96 0.03 145);
+
+  --eco: oklch(0.92 0.06 145);
+  --eco-foreground: oklch(0.27 0.04 145);
+
+  --success: oklch(0.68 0.19 145);
+  --success-foreground: oklch(1 0 0);
+  --vibrant: oklch(0.68 0.19 145);
+  --vibrant-foreground: oklch(1 0 0);
+  --warning: oklch(0.78 0.15 75);
+  --warning-foreground: oklch(0.25 0.05 75);
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.91 0 0);
+  --ring: oklch(0.27 0.04 145);
+
+  --chart-1: oklch(0.27 0.04 145);
+  --chart-2: oklch(0.45 0.08 145);
+  --chart-3: oklch(0.65 0.12 145);
+  --chart-4: oklch(0.42 0 0);
+  --chart-5: oklch(0.78 0 0);
+}
+
+.dark {
+  /* Saga AI-aligned dark control system palette */
+  --background: oklch(0.16 0.005 145);
+  --foreground: oklch(0.96 0.005 145);
+
+  --surface: oklch(0.20 0.006 145);
+  --surface-foreground: oklch(0.96 0.005 145);
+  --panel: oklch(0.20 0.006 145);
+  --panel-foreground: oklch(0.96 0.005 145);
+
+  --card: oklch(0.20 0.006 145);
+  --card-foreground: oklch(0.96 0.005 145);
+  --popover: oklch(0.22 0.006 145);
+  --popover-foreground: oklch(0.96 0.005 145);
+
+  --primary: oklch(0.78 0.22 142);
+  --primary-foreground: oklch(0.14 0.02 145);
+
+  --secondary: oklch(0.24 0.006 145);
+  --secondary-foreground: oklch(0.92 0.005 145);
+
+  --muted: oklch(0.22 0.006 145);
+  --muted-foreground: oklch(0.62 0.008 145);
+
+  --accent: oklch(0.26 0.04 145);
+  --accent-foreground: oklch(0.85 0.18 142);
+  --pale: oklch(0.26 0.04 145);
+
+  --eco: oklch(0.78 0.22 142);
+  --eco-foreground: oklch(0.14 0.02 145);
+  --forest: oklch(0.20 0.006 145);
+  --forest-foreground: oklch(0.78 0.22 142);
+
+  --success: oklch(0.78 0.22 142);
+  --success-foreground: oklch(0.14 0.02 145);
+  --warning: oklch(0.82 0.16 80);
+  --warning-foreground: oklch(0.20 0.05 80);
+  --destructive: oklch(0.62 0.22 25);
+  --destructive-foreground: oklch(0.96 0 0);
+
+  --border: oklch(0.28 0.006 145);
+  --input: oklch(0.28 0.006 145);
+  --ring: oklch(0.78 0.22 142);
+
+  --chart-1: oklch(0.78 0.22 142);
+  --chart-2: oklch(0.62 0.16 142);
+  --chart-3: oklch(0.45 0.10 142);
+  --chart-4: oklch(0.62 0.008 145);
+  --chart-5: oklch(0.40 0.006 145);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
+@layer utilities {
+  .label-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+    font-weight: 500;
+  }
+  .panel {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+  .data-num {
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 70%, transparent);
+    animation: live-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes live-pulse {
+  0%   { box-shadow: 0 0 0 0   color-mix(in oklab, var(--color-primary) 70%, transparent); }
+  70%  { box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-primary) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0   color-mix(in oklab, var(--color-primary) 0%, transparent); }
+}
+
+/* Leaflet brand overrides — uses theme tokens so it adapts to light/dark */
+.leaflet-container {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: var(--color-background) !important;
+}
+.leaflet-tooltip.einride-tooltip {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: none;
+  padding: 6px 8px;
+  color: var(--color-foreground);
+}
+.leaflet-tooltip.einride-tooltip::before {
+  border-top-color: var(--color-border);
+}
+.leaflet-control-attribution {
+  background: color-mix(in oklab, var(--color-background) 85%, transparent) !important;
+  color: var(--color-muted-foreground) !important;
+  font-size: 9px !important;
+  border-radius: 6px !important;
+}
+.leaflet-control-attribution a { color: var(--color-foreground) !important; }
+
+.leaflet-popup.einride-popup .leaflet-popup-content-wrapper {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 0;
+  color: var(--color-foreground);
+}
+.leaflet-popup.einride-popup .leaflet-popup-content {
+  margin: 10px 12px;
+  color: var(--color-foreground);
+}
+.leaflet-popup.einride-popup .leaflet-popup-tip {
+  background: var(--color-border);
+  box-shadow: none;
+}
+
+/* Selected marker pulse */
+@keyframes einride-pulse {
+  0%   { stroke-opacity: 1;   stroke-width: 2.5; }
+  50%  { stroke-opacity: 0.4; stroke-width: 7;   }
+  100% { stroke-opacity: 1;   stroke-width: 2.5; }
+}
+.einride-pulse {
+  animation: einride-pulse 1.6s ease-in-out infinite;
+}
+
+/* Animated flow along main route */
+@keyframes einride-flow {
+  to { stroke-dashoffset: -32; }
+}
+.einride-route-flow {
+  animation: einride-flow 1.6s linear infinite;
+}
