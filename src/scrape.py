@@ -16,6 +16,7 @@ import json
 import logging
 import math
 import time
+from pathlib import Path
 
 import requests
 
@@ -650,7 +651,9 @@ def filter_candidates(candidates: list[dict]) -> list[dict]:
 
 
 def write_csv(candidates: list[dict], path: str = "candidates_raw.csv") -> None:
-    with open(path, "w", newline="", encoding="utf-8") as f:
+    # path is root of dir / data
+    data_path = Path(path).parent / "data"
+    with open(data_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
         writer.writeheader()
         for cand in candidates:
