@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 import requests
+from tqdm import tqdm
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger(__name__)
@@ -74,6 +75,11 @@ CSV_COLUMNS = [
     "detour_min",
     "freight_type",
     "compatible",
+    "revenue_sek",
+    "turnover_band",
+    "employee_count",
+    "number_of_vehicles",
+    "volume_score",
     "source",
 ]
 
@@ -321,6 +327,22 @@ def get_sni_weight(sni_code: str) -> float:
     return SNI_WEIGHTS.get(_sni_division(sni_code), 0.50)
 
 
+def compute_volume_score(row: dict) -> float:
+    """Data-driven volume proxy combining employee count and facility area.
+
+    Returns a float 0.0–1.0. Weights: area 60%, employees 40%.
+    Area is more directly tied to freight throughput than headcount
+    for logistics facilities.
+    """
+    employees = float(row.get("employee_count") or 0)
+    emp_norm = min(employees / 5_000, 1.0)
+
+    area = float(row.get("facility_area_m2") or 0)
+    area_norm = min(area / 120_000, 1.0)
+
+    return round(0.4 * emp_norm + 0.6 * area_norm, 4)
+
+
 def get_sni_activity(sni_code: str) -> str:
     """Human-readable activity label for an SNI code, or empty string."""
     if not sni_code:
@@ -391,8 +413,15 @@ def _abpi_authenticate() -> str:
         return ""
 
 
+class AbpiRateLimited(Exception):
+    """Raised when ABPI rate limiting persists after retries + long backoff."""
+
+
 def _abpi_get(url: str, params: dict | None = None) -> requests.Response | None:
-    """ABPI request with optional Bearer auth and retry on 429."""
+    """ABPI request with optional Bearer auth and retry on 429.
+
+    Raises AbpiRateLimited if a 60s backoff still doesn't help.
+    """
     global _abpi_bearer_token  # noqa: PLW0603
     hdrs: dict[str, str] = {"User-Agent": USER_AGENT}
     if _abpi_bearer_token:
@@ -411,8 +440,17 @@ def _abpi_get(url: str, params: dict | None = None) -> requests.Response | None:
                     log.info("ABPI 429 — retrying in %ds (attempt %d/%d)", wait, attempt + 1, max_retries)
                     time.sleep(wait)
                     continue
-                log.warning("ABPI 429 — exhausted retries for %s", url.split("?")[0])
-                return None
+                # Last resort: 60s backoff
+                log.warning("ABPI 429 — attempting 60s backoff before giving up")
+                time.sleep(60)
+                resp = requests.get(url, params=params, headers=hdrs, timeout=15)
+                if resp.status_code == 429:
+                    raise AbpiRateLimited(
+                        "ABPI rate limit persists after 60s backoff — "
+                        "stopping enrichment to preserve partial results"
+                    )
+                resp.raise_for_status()
+                return resp
             resp.raise_for_status()
             return resp
         except requests.RequestException as exc:
@@ -561,14 +599,18 @@ def fill_missing_cities(candidates: list[dict], max_calls: int = 30) -> None:
 
 
 def enrich_abpi(candidates: list[dict]) -> list[dict]:
-    """Enrich OSM candidates with company data from ABPI.se."""
+    """Enrich OSM candidates with company data from ABPI.se.
+
+    Returns only candidates that were successfully enriched (found in ABPI).
+    Non-OSM candidates (e.g. seed) are not touched here.
+    """
     global _abpi_bearer_token  # noqa: PLW0603
     # Attempt OAuth if credentials are available
     if ABPI_API_KEY and ABPI_EMAIL and ABPI_CLIENT_NAME and not _abpi_bearer_token:
         _abpi_bearer_token = _abpi_authenticate()
 
     calls = 0
-    enriched = 0
+    enriched_indices: set[int] = set()
     # Prioritise larger facilities (more likely to be valuable).
     order = sorted(
         range(len(candidates)),
@@ -576,86 +618,104 @@ def enrich_abpi(candidates: list[dict]) -> list[dict]:
         reverse=True,
     )
 
-    for idx in order:
-        cand = candidates[idx]
-        if cand["source"] != "osm" or not cand["company_name"]:
-            continue
-        if not looks_like_company(cand["company_name"]):
-            log.debug("Skipping non-company OSM name: %s", cand["company_name"])
-            continue
+    try:
+        for idx in tqdm(order, desc="ABPI enrichment", unit="co"):
+            cand = candidates[idx]
+            if not cand["company_name"]:
+                continue
+            if cand["source"] == "osm" and not looks_like_company(cand["company_name"]):
+                continue
 
-        # Search
-        resp = _abpi_get(f"{ABPI_BASE}/search", params={"query": cand["company_name"]})
-        calls += 1
-        if resp is None:
-            continue
-        try:
-            data = resp.json()
-            results = data.get("results", []) if isinstance(data, dict) else []
-        except ValueError:
-            continue
-        if not results:
-            print(f"No results found for {cand['company_name']}")
-            continue
+            # If we already have an org_number (e.g. from a previous enrichment), skip search
+            org_number = cand.get("org_number") or ""
+            if not org_number:
+                # Search
+                resp = _abpi_get(f"{ABPI_BASE}/search", params={"query": cand["company_name"]})
+                calls += 1
+                if resp is None:
+                    continue
+                try:
+                    data = resp.json()
+                    results = data.get("results", []) if isinstance(data, dict) else []
+                except ValueError:
+                    continue
+                if not results:
+                    log.debug("No ABPI results for: %s", cand["company_name"])
+                    continue
 
-        match = results[0]
-        org_number = match.get("organization_number", "")
-        if not org_number:
-            continue
+                match = results[0]
+                org_number = match.get("organization_number", "")
+                if not org_number:
+                    continue
 
-        print(f"Result found for {cand['company_name']}")
-        # Fetch details
-        detail_resp = _abpi_get(f"{ABPI_BASE}/{org_number}/data")
-        calls += 1
-        if detail_resp is None:
-            continue
-        try:
-            detail = detail_resp.json()
-        except ValueError:
-            continue
+            # Fetch details
+            detail_resp = _abpi_get(f"{ABPI_BASE}/{org_number}/data")
+            calls += 1
+            if detail_resp is None:
+                continue
+            try:
+                detail = detail_resp.json()
+            except ValueError:
+                continue
 
-        cand["org_number"] = org_number
-        enriched += 1
+            cand["org_number"] = org_number
+            enriched_indices.add(idx)
 
-        # SNI from nace_industries (preferred) or current_industry
-        sni_code = ""
-        nace = detail.get("nace_industries", [])
-        if isinstance(nace, list) and nace:
-            sni_code = _normalise_nace(nace[0].get("code", ""))
-        if not sni_code:
-            industry = detail.get("current_industry", {})
-            if isinstance(industry, dict):
-                sni_code = _normalise_nace(industry.get("code", ""))
+            # SNI from nace_industries (preferred) or current_industry
+            sni_code = ""
+            nace = detail.get("nace_industries", [])
+            if isinstance(nace, list) and nace:
+                sni_code = _normalise_nace(nace[0].get("code", ""))
+            if not sni_code:
+                industry = detail.get("current_industry", {})
+                if isinstance(industry, dict):
+                    sni_code = _normalise_nace(industry.get("code", ""))
 
-        if sni_code:
-            cand["sni_code"] = sni_code
-            cand["sni_activity"] = get_sni_activity(sni_code)
-            cand["sni_weight"] = get_sni_weight(sni_code)
-            ft = infer_freight_type(sni_code)
-            cand["freight_type"] = ft
-            cand["compatible"] = is_compatible(ft)
+            if sni_code:
+                cand["sni_code"] = sni_code
+                cand["sni_activity"] = get_sni_activity(sni_code)
+                cand["sni_weight"] = get_sni_weight(sni_code)
+                ft = infer_freight_type(sni_code)
+                cand["freight_type"] = ft
+                cand["compatible"] = is_compatible(ft)
 
-        # Address
-        addresses = detail.get("addresses", {})
-        visitor = addresses.get("visitor_address", {}) if isinstance(addresses, dict) else {}
-        if isinstance(visitor, dict):
-            for field, key in [("address", "address_line"), ("postcode", "zip_code"), ("city", "post_place")]:
-                if visitor.get(key):
-                    cand[field] = visitor[key]
+            # Address
+            addresses = detail.get("addresses", {})
+            visitor = addresses.get("visitor_address", {}) if isinstance(addresses, dict) else {}
+            if isinstance(visitor, dict):
+                for field, key in [("address", "address_line"), ("postcode", "zip_code"), ("city", "post_place")]:
+                    if visitor.get(key):
+                        cand[field] = visitor[key]
 
-        # Coordinates
-        location = detail.get("location", {})
-        coord_list = location.get("coordinates", []) if isinstance(location, dict) else []
-        if coord_list and isinstance(coord_list, list):
-            c = coord_list[0]
-            if c.get("xcoordinate") and c.get("ycoordinate"):
-                cand["lon"] = round(float(c["xcoordinate"]), 6)
-                cand["lat"] = round(float(c["ycoordinate"]), 6)
+            # Coordinates
+            location = detail.get("location", {})
+            coord_list = location.get("coordinates", []) if isinstance(location, dict) else []
+            if coord_list and isinstance(coord_list, list):
+                c = coord_list[0]
+                if c.get("xcoordinate") and c.get("ycoordinate"):
+                    cand["lon"] = round(float(c["xcoordinate"]), 6)
+                    cand["lat"] = round(float(c["ycoordinate"]), 6)
 
-        time.sleep(0.3)
+            # Financial / size fields
+            fin = detail.get("financial_summary") or {}
+            cand["revenue_sek"] = fin.get("revenue") or ""
+            cand["turnover_band"] = fin.get("estimated_turnover") or ""
+            cand["employee_count"] = detail.get("number_of_employees") or ""
+            cand["number_of_vehicles"] = detail.get("number_of_vehicles") or ""
 
-    log.info("ABPI enrichment done — %d API calls, %d companies enriched", calls, enriched)
-    return candidates
+            time.sleep(1.0)  # 1 req/s to stay under undocumented Cloudflare burst limit
+
+    except AbpiRateLimited:
+        log.warning("ABPI rate limit hit — stopping enrichment, keeping %d enriched so far", len(enriched_indices))
+
+    # Keep only enriched OSM candidates; drop those ABPI couldn't find
+    not_enriched = sum(1 for i in order if candidates[i]["source"] == "osm" and i not in enriched_indices)
+    result = [c for i, c in enumerate(candidates) if c["source"] != "osm" or i in enriched_indices]
+    log.info(
+        "ABPI enrichment done — %d API calls, %d enriched, %d OSM candidates dropped (no ABPI match)",
+        calls, len(enriched_indices), not_enriched,
+    )
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -684,7 +744,7 @@ def compute_detours(candidates: list[dict]) -> list[dict]:
         return candidates
     log.info("Base route duration: %.1f min", base / 60)
 
-    for cand in candidates:
+    for cand in tqdm(candidates, desc="OSRM detours", unit="rt"):
         if not cand.get("lat") or not cand.get("lon"):
             continue
         dur = _osrm_route_duration(
@@ -1074,13 +1134,29 @@ def main() -> None:
                 if sni:
                     cand["sni_weight"] = get_sni_weight(sni)
                     cand["sni_activity"] = get_sni_activity(sni)
-            _save_cache(cache_key, candidates)
+            if candidates:
+                _save_cache(cache_key, candidates)
 
     else:
         log.info("Dry-run mode — skipping Overpass and ABPI")
 
     log.info("=== Step 4: Seed candidates ===")
     candidates.extend(get_seed_candidates())
+
+    # Enrich seed candidates with ABPI data (addresses, financials) if not in dry-run
+    if not args.dry_run:
+        log.info("=== Step 4b: ABPI enrichment for seed candidates ===")
+        seed_only = [c for c in candidates if c["source"] == "seed" and not c.get("address")]
+        if seed_only:
+            enriched_seeds = enrich_abpi(seed_only)
+            # Merge enriched data back into candidates
+            seed_by_name = {c["company_name"]: c for c in enriched_seeds}
+            for cand in candidates:
+                if cand["source"] == "seed" and cand["company_name"] in seed_by_name:
+                    enriched = seed_by_name[cand["company_name"]]
+                    for k, v in enriched.items():
+                        if v and not cand.get(k):
+                            cand[k] = v
 
     log.info("=== Step 5: OSRM detour computation ===")
     candidates = compute_detours(candidates)
@@ -1090,6 +1166,10 @@ def main() -> None:
 
     log.info("=== Step 7: Filtering ===")
     candidates = filter_candidates(candidates)
+
+    log.info("=== Step 8: Compute volume scores ===")
+    for cand in candidates:
+        cand["volume_score"] = compute_volume_score(cand)
 
     write_csv(candidates)
     write_debug_map(candidates)
