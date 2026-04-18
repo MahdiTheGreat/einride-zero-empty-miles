@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Hackathon project: static backhaul opportunity identification and scoring system for Einride's electric truck route between Gothenburg and Stockholm (~470 km via E20). Identifies candidate companies along the return corridor (Stockholm → Gothenburg) whose pickup location falls within a detour budget, scores them, and outputs a ranked list with a Leaflet map.
+Full-stack backhaul opportunity identification, scoring, and sales tool for Einride's electric truck route between Gothenburg and Stockholm (~470 km via E20). Discovers 434 candidate companies along the return corridor (Stockholm → Gothenburg), scores them on reliability/feasibility/sustainability, estimates per-shipment revenue based on pickup-to-destination distance, and presents results in a React frontend with an interactive corridor map, color-coded detour routes, and outreach email generation.
 
 ## Development Commands
 
@@ -34,15 +34,27 @@ uv run ruff check --fix .
 ## Architecture
 
 ```
+app/                          — FastAPI backend
+  main.py                     — API endpoints (search, companies, outreach, saved, recent-searches, health)
+  schemas.py                  — Pydantic v2 models (Candidate, SearchResponse, LanePricing, etc.)
+  services/
+    search.py                 — Candidate loading, scoring via BackhaulRanker, OSRM routing
+    outreach.py               — Template-based outreach email generation (EN/SV, 3 tones)
+    storage.py                — In-memory saved companies + recent searches
 src/
-  scrape.py             — Data pipeline: Overpass, ABPI, Nominatim, OSRM, filtering, dedup, CSV + debug map output
-  rank_metrics.py       — BackhaulRanker scoring model (demand, feasibility, sustainability)
-  generate_scored_map.py — Loads CSV, scores with BackhaulRanker, fetches OSRM detour routes, outputs scored_map.html
-  postprocess.py        — Standalone CSV postprocessing (e.g. add simulated reliability column)
+  scrape.py                   — Data pipeline: Overpass, ABPI, Nominatim, OSRM, filtering, dedup, CSV + debug map output
+  rank_metrics.py             — BackhaulRanker scoring model (reliability, feasibility, sustainability)
+  revenue_estimator.py        — Lane pricing: pickup-to-destination cost model
+  generate_scored_map.py      — Standalone scored map generator (Leaflet HTML)
+  postprocess.py              — CSV postprocessing utilities
+backhaul-navigator-0e9b3d7c-main/  — React frontend (TanStack Router + Leaflet)
+  src/components/CorridorMap.tsx    — Interactive corridor map with color-coded detour routes
+  src/components/CompanyCardExpandable.tsx — Company cards with score/revenue breakdowns
+  src/routes/results.tsx            — Results page (list + map split view)
 data/
-  backhaul_candidates.csv — Scoring input (subset, partially synthetic)
-  candidates_raw.csv      — Full pipeline output with all enriched fields
-frontend_input/           — Standalone handoff folder for frontend dev (sample CSV, scored map, data guide)
+  candidates_raw.csv          — Full pipeline output (434 rows, all enriched fields incl. 23 seed companies)
+  backhaul_candidates.csv     — Scoring input subset
+frontend_input/               — Standalone handoff folder for frontend dev
 ```
 
 ### Pipeline flow (`uv run python src/scrape.py`)
@@ -71,49 +83,64 @@ Adds a `reliability` column to `candidates_raw.csv`: simulated past-deal count (
 
 ## Scoring Model (`rank_metrics.py` — `BackhaulRanker`)
 
-```
-final_score = (demand_score × feasibility) + (co2_saved_kg / 5)
-```
-
-### Demand score
+Three-pillar model:
 
 ```
-demand_score = sum(10 × reliability × recency × specificity for each signal) + (area_m2 / 1000)
+CoreScore  = 0.40 × Reliability + 0.35 × Feasibility + 0.25 × Sustainability
+RawScore   = CoreScore × 100 × SNI_Weight
+FinalScore = min-max normalized across all candidates (0-100)
 ```
 
-Quality weights: `reliability` (official=1.0, rumor=0.5), `recency` (new=1.0, old=0.3), `specificity` (logistic=1.0, generic=0.4)
+### Reliability
+
+```
+reliability = 0.7 × min(1, closed_deals/10) + 0.3 × min(1, area_m2/50000)
+```
 
 ### Feasibility
 
 ```
-feasibility = (route_match × 0.6) + (capacity × 0.2) + charging_bonus
+feasibility = (route_match × 0.6) + (capacity_fit × 0.2) + charging_bonus
 ```
 
-- `route_match = max(0, 1 - detour_min / 30)` — drops to 0 at 30 min detour
+- `route_match = max(0, 1 - detour_min / 60)` — drops to 0 at 60 min detour
 - Hard gate: feasibility = 0 if route_match < 0.4
-- `charging_bonus`: 0.2 at origin/dest, 0.1 if near charging node (`"yes"` or `"near"`), 0 otherwise
+- `charging_bonus`: 0.2 if charging_node="yes", 0.1 if "near", 0 otherwise
 
 ### Sustainability (CO₂)
 
 ```
-co2_saved_kg = (distance_miles × weight_tons × 161.8) / 1000
+co2_saved_kg = (detour_miles × weight_tons × 139.0) / 1000
 ```
 
-GLEC Standard: 161.8 g CO₂/ton-mile for average freight truck.
+GLEC V3.1 (2025) WTW Standard: 139.0 g CO₂e/ton-mile.
+
+Weight fallback for seed candidates with no volume_score: `max(4, min(24, area/4000)) × max(0.4, sni_weight)`.
 
 ### Priority thresholds
 
 | Priority | Condition |
 |---|---|
-| HIGH | final_score > 25 |
-| MEDIUM | 10–25 |
-| LOW | < 10 |
+| HIGH | final_score >= 70 |
+| MEDIUM | 40–69 |
+| LOW | < 40 |
 | INCOMPATIBLE | compatible = false (score forced to 0) |
 
 ### Severity gates
 
 - `compatible = false` → score 0, priority INCOMPATIBLE
 - `route_match < 0.4` → feasibility 0
+
+## Revenue Estimation (`revenue_estimator.py`)
+
+```
+Lane_Price = Cost_per_km × Pickup_to_Dest_km × Volume_Factor × Frequency_Factor + Detour_Cost
+```
+
+- **Cost per km:** 1.85 EUR/km (mid of 1.2–2.5 range)
+- **Pickup distance:** haversine(candidate, Gothenburg) × 1.3 road factor — NOT full corridor
+- **Volume tiers:** high=0.90, normal=1.00, low=1.15 (from SNI + area)
+- **Frequency tiers:** daily=0.85, frequent=0.92, regular=1.00, occasional=1.10 (from employees + volume_score)
 
 ## Einride Smartcharger Stations
 
