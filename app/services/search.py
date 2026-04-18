@@ -312,7 +312,7 @@ def build_candidate(row: dict) -> Optional[Candidate]:
 
     reasons = _generate_reasons(row, rank_result, charging_node_str)
 
-    # Precompute lane pricing
+    # Precompute lane pricing (pickup → Gothenburg distance)
     employee_count = int(row.get("employee_count", 0) or 0)
     pricing = estimate_lane_price(
         sni_code=sni_code,
@@ -320,6 +320,8 @@ def build_candidate(row: dict) -> Optional[Candidate]:
         employee_count=employee_count,
         volume_score=volume_weight,
         detour_min=detour_min,
+        lat=lat,
+        lon=lon,
     )
 
     candidate_id = _slugify(name)

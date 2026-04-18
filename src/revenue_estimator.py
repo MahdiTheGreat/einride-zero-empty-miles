@@ -1,25 +1,44 @@
 """Route revenue estimator for backhaul lane pricing.
 
 Calculates per-shipment lane pricing for each candidate route using:
-    Price_shipment = Lane_Base_Price × Volume_Factor × Frequency_Factor
+    Price_shipment = Cost_per_km × Pickup_to_Dest_km × Volume_Factor × Frequency_Factor
 
-Base pricing derived from cost-per-km range (1.2–2.5 €/km) for the
-Stockholm–Gothenburg corridor (470 km).
+Pricing is based on the actual haul distance from the candidate's pickup
+location to the destination (Gothenburg), NOT the full corridor length.
 """
 
 import csv
+import math
 from pathlib import Path
 
 # --- ROUTE CONSTANTS ---
-ROUTE_DISTANCE_KM = 470  # Stockholm ↔ Gothenburg via E20
+# Gothenburg destination coordinates
+DEST_LAT = 57.7089
+DEST_LON = 11.9746
 
 # Cost per km range (€/km) — electric truck corridor pricing
 COST_PER_KM_LOW = 1.2
 COST_PER_KM_HIGH = 2.5
 COST_PER_KM_MID = (COST_PER_KM_LOW + COST_PER_KM_HIGH) / 2  # 1.85 €/km
 
-# Lane base price = midpoint cost × route distance
-LANE_BASE_PRICE_EUR = COST_PER_KM_MID * ROUTE_DISTANCE_KM  # ~869.5 €
+
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in km between two WGS84 points."""
+    R = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def pickup_to_dest_km(lat: float, lon: float) -> float:
+    """Estimate road distance from pickup to Gothenburg.
+
+    Uses haversine × 1.3 detour factor to approximate road distance.
+    """
+    straight = _haversine_km(lat, lon, DEST_LAT, DEST_LON)
+    return straight * 1.3  # road detour factor
 
 # Volume factors by freight category
 VOLUME_FACTORS = {
@@ -69,8 +88,13 @@ def estimate_lane_price(
     employee_count: int = 0,
     volume_score: float = 0,
     detour_min: float = 0,
+    lat: float = 0,
+    lon: float = 0,
 ) -> dict:
     """Calculate lane price for a single candidate.
+
+    Revenue is based on the haul distance from the candidate's pickup
+    location to Gothenburg (destination), not the full corridor.
 
     Returns dict with pricing breakdown for frontend consumption.
     """
@@ -80,14 +104,23 @@ def estimate_lane_price(
     volume_factor = VOLUME_FACTORS[volume_tier]
     frequency_factor = FREQUENCY_FACTORS[frequency_tier]
 
+    # Compute haul distance: pickup → Gothenburg
+    if lat and lon:
+        haul_km = pickup_to_dest_km(lat, lon)
+    else:
+        # Fallback: full corridor
+        haul_km = 470.0
+
+    base_price = COST_PER_KM_MID * haul_km
+
     # Detour adds cost: extra km at mid-rate (1 min ≈ 1 km)
     detour_cost = detour_min * COST_PER_KM_MID
 
-    lane_price = (LANE_BASE_PRICE_EUR * volume_factor * frequency_factor) + detour_cost
+    lane_price = (base_price * volume_factor * frequency_factor) + detour_cost
 
     return {
         "lane_price_eur": round(lane_price, 2),
-        "base_price_eur": round(LANE_BASE_PRICE_EUR, 2),
+        "base_price_eur": round(base_price, 2),
         "volume_tier": volume_tier,
         "volume_factor": volume_factor,
         "frequency_tier": frequency_tier,
@@ -109,6 +142,8 @@ def estimate_all_from_csv(csv_path: Path) -> list[dict]:
                 employee_count=int(row.get("employee_count", 0) or 0),
                 volume_score=float(row.get("volume_score", 0) or 0),
                 detour_min=float(row.get("detour_min", 0) or 0),
+                lat=float(row.get("lat", 0) or 0),
+                lon=float(row.get("lon", 0) or 0),
             )
             results.append({
                 "company_name": row.get("company_name", "Unknown"),

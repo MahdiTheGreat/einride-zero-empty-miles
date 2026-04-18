@@ -1,0 +1,8 @@
+[     223ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=0f27cd8a:20102
+[   26831ms] TypeError: Cannot read properties of null (reading 'offsetWidth')
+    at getSizedParentNode (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1632:28)
+    at NewClass._onDown (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:3962:67)
+    at HTMLDivElement.handler (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1733:21)
+    at eval (eval at evaluate (:302:30), <anonymous>:13:13)
+    at UtilityScript.evaluate (<anonymous>:304:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)

@@ -1,0 +1,75 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - link "Einride" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img "Einride" [ref=e7]
+        - navigation [ref=e8]:
+          - generic [ref=e9]: Platform
+          - generic [ref=e10]: Live
+          - generic [ref=e12]: Backhaul Copilot
+          - generic [ref=e13]: More
+      - generic [ref=e14]:
+        - link "Saved" [ref=e15] [cursor=pointer]:
+          - /url: /saved
+        - generic [ref=e18]: SYS · OK
+        - generic [ref=e19]: v0.4.2
+        - button "Switch to dark mode" [ref=e20]:
+          - img [ref=e21]
+  - generic [ref=e23]:
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - generic [ref=e28]:
+          - generic [ref=e29]:
+            - link "New search" [ref=e30] [cursor=pointer]:
+              - /url: /
+              - img [ref=e31]
+              - text: New search
+            - generic [ref=e33]: Module · Backhaul Copilot
+          - generic [ref=e35]: Return route
+          - heading "Gothenburg → Stockholm" [level=1] [ref=e36]:
+            - generic [ref=e37]: Gothenburg
+            - generic [ref=e38]: →
+            - generic [ref=e39]: Stockholm
+          - generic [ref=e40]:
+            - generic [ref=e41]: Any date
+            - generic [ref=e42]: ·
+            - generic [ref=e43]: Electric — Class 8
+            - generic [ref=e44]: ·
+            - generic [ref=e45]: 33 pallets
+          - generic [ref=e48]: Analysing corridor…
+        - generic [ref=e49]:
+          - generic [ref=e50]:
+            - img
+            - textbox "Search company, city or industry" [ref=e51]
+          - generic [ref=e52]:
+            - generic:
+              - generic: Industry
+              - combobox [ref=e53]
+              - combobox [ref=e55]
+            - generic:
+              - generic: Sustainability
+              - combobox [ref=e56]
+              - combobox [ref=e58]
+            - generic:
+              - generic: Location
+              - combobox [ref=e59]
+              - combobox [ref=e61]
+            - generic:
+              - generic:
+                - generic [ref=e62]: Min fit score
+                - generic [ref=e63]: "50"
+      - generic [ref=e64]:
+        - generic [ref=e65]:
+          - link [ref=e66] [cursor=pointer]:
+            - /url: /
+            - img [ref=e67]
+          - generic [ref=e69]: Gothenburg → Stockholm
+          - generic [ref=e70]: 0 results
+        - button "Filters" [ref=e71]:
+          - img
+          - text: Filters
+      - paragraph [ref=e78]: Analysing corridor signals
+    - separator [ref=e79]
+    - generic [ref=e83]: Loading map…

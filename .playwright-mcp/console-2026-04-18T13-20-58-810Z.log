@@ -1,0 +1,17 @@
+[     139ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=0f27cd8a:20102
+[   11738ms] TypeError: Cannot read properties of undefined (reading 'baseVal')
+    at getClass (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1521:29)
+    at hasClass (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1489:25)
+    at addClass (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1498:21)
+    at NewClass._onMove (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:3996:13)
+    at HTMLDocument.handler (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1733:21)
+    at eval (eval at evaluate (:302:30), <anonymous>:27:14)
+    at async <anonymous>:328:30
+[   11894ms] TypeError: Cannot read properties of undefined (reading 'baseVal')
+    at getClass (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1521:29)
+    at removeClass (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1507:36)
+    at NewClass.finishDrag (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:4018:13)
+    at NewClass._onUp (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:4013:16)
+    at HTMLDocument.handler (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=0f27cd8a:1733:21)
+    at eval (eval at evaluate (:302:30), <anonymous>:32:12)
+    at async <anonymous>:328:30
