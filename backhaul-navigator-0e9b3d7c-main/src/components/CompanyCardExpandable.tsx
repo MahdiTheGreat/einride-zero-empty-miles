@@ -343,7 +343,7 @@ export function CompanyCardExpandable({
 
           {/* Outreach trigger — opens focused overlay workspace */}
           <div className="mt-8">
-            <Button className="w-full" size="lg" onClick={() => setShowOutreach(true)}>
+            <Button size="lg" onClick={() => setShowOutreach(true)}>
               Generate outreach email
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </Button>

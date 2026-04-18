@@ -190,7 +190,7 @@ export function CompanyDetail({
         {/* Outreach */}
         <div className="mt-10">
           {!showOutreach ? (
-            <Button className="w-full" size="lg" onClick={() => setShowOutreach(true)}>
+            <Button size="lg" onClick={() => setShowOutreach(true)}>
               Generate outreach email
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </Button>

@@ -147,7 +147,10 @@ def _load_candidates_raw() -> list[dict]:
 def _slugify(name: str) -> str:
     """Create a URL-friendly ID from company name."""
     slug = name.lower().strip()
-    slug = re.sub(r"[^a-z0-9åäöü]+", "-", slug)
+    # Transliterate Swedish characters to ASCII
+    for src, dst in [("å", "a"), ("ä", "a"), ("ö", "o"), ("ü", "u")]:
+        slug = slug.replace(src, dst)
+    slug = re.sub(r"[^a-z0-9]+", "-", slug)
     slug = slug.strip("-")
     return slug or "unknown"
 

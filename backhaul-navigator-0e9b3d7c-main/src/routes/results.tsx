@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { CompanyCardExpandable } from "@/components/CompanyCardExpandable";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable";
+import { cn } from "@/lib/utils";
 
 const CorridorMap = lazy(() =>
   import("@/components/CorridorMap").then((m) => ({ default: m.CorridorMap })),
@@ -63,7 +64,22 @@ function ResultsPage() {
   const [flyToId, setFlyToId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+  const lastScrollTop = useRef(0);
+
   useEffect(() => { setMounted(true); }, []);
+
+  const handleListScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const scrollTop = e.currentTarget.scrollTop;
+    const delta = scrollTop - lastScrollTop.current;
+    if (Math.abs(delta) < 8) return;
+    if (delta > 0 && scrollTop > 60) {
+      setHeaderCollapsed(true);
+    } else if (delta < 0) {
+      setHeaderCollapsed(false);
+    }
+    lastScrollTop.current = scrollTop;
+  }, []);
 
   // Fetch companies from backend
   useEffect(() => {
@@ -158,100 +174,142 @@ function ResultsPage() {
         {/* LEFT — list panel */}
         <ResizablePanel defaultSize={60} minSize={28} className="!overflow-visible">
           <div className="flex h-full min-h-0 flex-col border-r border-border">
-            {/* Route overview panel */}
-            <div className="border-b border-border bg-panel px-5 py-4">
-              <div className="flex items-center justify-between">
-                <Link
-                  to="/"
-                  className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
-                >
-                  <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> New search
-                </Link>
-                <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                  <span className="live-dot" /> Module · Backhaul Copilot
+            {/* Collapsible header sections */}
+            <div
+              className={cn(
+                "overflow-hidden transition-all duration-300 ease-in-out",
+                headerCollapsed ? "max-h-0 opacity-0" : "opacity-100",
+              )}
+              style={{ maxHeight: headerCollapsed ? 0 : 500 }}
+            >
+              {/* Route overview panel */}
+              <div className="border-b border-border bg-panel px-5 py-4">
+                <div className="flex items-center justify-between">
+                  <Link
+                    to="/"
+                    className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
+                  >
+                    <ArrowLeft className="h-3 w-3" strokeWidth={1.5} /> New search
+                  </Link>
+                  <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <span className="live-dot" /> Module · Backhaul Copilot
+                  </div>
+                </div>
+                <div className="mt-3 label-eyebrow">Return route</div>
+                <h1 className="mt-1 flex items-baseline gap-2 text-[20px] font-medium leading-tight tracking-tight">
+                  <span>{params.from}</span>
+                  <span className="text-primary">→</span>
+                  <span>{params.to}</span>
+                </h1>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground data-num">
+                  <span>{params.date || "Any date"}</span>
+                  <span className="text-border">·</span>
+                  <span>{params.truckType}</span>
+                  <span className="text-border">·</span>
+                  <span>{params.capacity}</span>
+                </div>
+                <div className="mt-3 flex items-center gap-2 border border-primary bg-primary/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-primary">
+                  <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
+                  <span className="data-num">
+                    {loading ? "Analysing corridor…" : error ? "Error loading results" : `${filtered.length} opportunities detected`}
+                  </span>
                 </div>
               </div>
-              <div className="mt-3 label-eyebrow">Return route</div>
-              <h1 className="mt-1 flex items-baseline gap-2 text-[20px] font-medium leading-tight tracking-tight">
-                <span>{params.from}</span>
-                <span className="text-primary">→</span>
-                <span>{params.to}</span>
-              </h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground data-num">
-                <span>{params.date || "Any date"}</span>
-                <span className="text-border">·</span>
-                <span>{params.truckType}</span>
-                <span className="text-border">·</span>
-                <span>{params.capacity}</span>
-              </div>
-              <div className="mt-3 flex items-center gap-2 border border-primary bg-primary/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-primary">
-                <ArrowRight className="h-3 w-3" strokeWidth={1.5} />
-                <span className="data-num">
-                  {loading ? "Analysing corridor…" : error ? "Error loading results" : `${filtered.length} opportunities detected`}
-                </span>
+
+              {/* Filters */}
+              <div className="space-y-4 border-b border-border bg-background px-5 py-4">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
+                  <Input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search company, city or industry"
+                    className="pl-6"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
+                  <div>
+                    <div className="label-eyebrow mb-1">Industry</div>
+                    <Select value={industry} onValueChange={setIndustry}>
+                      <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All</SelectItem>
+                        {industries.map((i) => <SelectItem key={i} value={i}>{i}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <div className="label-eyebrow mb-1">Sustainability</div>
+                    <Select value={eco} onValueChange={setEco}>
+                      <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Any</SelectItem>
+                        <SelectItem value="High">High</SelectItem>
+                        <SelectItem value="Medium">Medium</SelectItem>
+                        <SelectItem value="Low">Low</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <div className="label-eyebrow mb-1">Location</div>
+                    <Select value={location} onValueChange={setLocation}>
+                      <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Any</SelectItem>
+                        <SelectItem value="Origin">Near origin</SelectItem>
+                        <SelectItem value="Mid-corridor">Mid-corridor</SelectItem>
+                        <SelectItem value="Destination">Near destination</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="label-eyebrow">Min fit score</span>
+                      <span className="text-[12px] tabular-nums">{minScore[0]}</span>
+                    </div>
+                    <Slider value={minScore} onValueChange={setMinScore} max={100} step={5} />
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Filters */}
-            <div className="space-y-4 border-b border-border bg-background px-5 py-4">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search company, city or industry"
-                  className="pl-6"
-                />
+            {/* Compact sticky bar — visible when header is collapsed */}
+            <div
+              className={cn(
+                "flex items-center justify-between border-b border-border bg-panel px-5 overflow-hidden transition-all duration-300 ease-in-out",
+                headerCollapsed ? "max-h-12 py-2 opacity-100" : "max-h-0 py-0 opacity-0",
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
+                >
+                  <ArrowLeft className="h-3 w-3" strokeWidth={1.5} />
+                </Link>
+                <span className="text-[13px] font-medium tracking-tight">
+                  {params.from} <span className="text-primary">→</span> {params.to}
+                </span>
+                <span className="text-[11px] text-muted-foreground data-num">
+                  {filtered.length} results
+                </span>
               </div>
-
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
-                <div>
-                  <div className="label-eyebrow mb-1">Industry</div>
-                  <Select value={industry} onValueChange={setIndustry}>
-                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All</SelectItem>
-                      {industries.map((i) => <SelectItem key={i} value={i}>{i}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <div className="label-eyebrow mb-1">Sustainability</div>
-                  <Select value={eco} onValueChange={setEco}>
-                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Any</SelectItem>
-                      <SelectItem value="High">High</SelectItem>
-                      <SelectItem value="Medium">Medium</SelectItem>
-                      <SelectItem value="Low">Low</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <div className="label-eyebrow mb-1">Location</div>
-                  <Select value={location} onValueChange={setLocation}>
-                    <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Any</SelectItem>
-                      <SelectItem value="Origin">Near origin</SelectItem>
-                      <SelectItem value="Mid-corridor">Mid-corridor</SelectItem>
-                      <SelectItem value="Destination">Near destination</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="label-eyebrow">Min fit score</span>
-                    <span className="text-[12px] tabular-nums">{minScore[0]}</span>
-                  </div>
-                  <Slider value={minScore} onValueChange={setMinScore} max={100} step={5} />
-                </div>
-              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1.5 text-[11px]"
+                onClick={() => setHeaderCollapsed(false)}
+              >
+                <Search className="h-3 w-3" strokeWidth={1.5} />
+                Filters
+              </Button>
             </div>
 
             {/* List */}
             <div
               className="min-h-0 flex-1 overflow-y-auto"
+              onScroll={handleListScroll}
               onMouseLeave={() => setHoveredId(null)}
             >
               {loading ? (
