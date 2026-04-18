@@ -49,6 +49,50 @@ _EINRIDE_VALUE_PROPS = """
 - Sustainability reporting: every tonne moved with Einride reduces the shipper's Scope 3 emissions
 """.strip()
 
+_FEW_SHOT_EXAMPLES = """
+1. Warehouse Expansion (HIGH QUALITY)
+Subject: Supporting your new distribution capacity between Stockholm and Gothenburg
+Hi [Name],
+We noticed that you recently expanded your warehouse operations in [Location]. This typically leads to increased outbound distribution flows, especially across key corridors like Stockholm–Gothenburg.
+At the same time, we currently have recurring return capacity on this route that could support part of this flow — particularly for non-urgent or flexible shipments.
+This could help reduce both transport costs and emissions without changing your core logistics setup.
+Would you be open to exploring if this fits your upcoming distribution needs?
+
+2. Hiring Signal (SMART & SUBTLE)
+Subject: A quick thought on your growing logistics operations
+Hi [Name],
+I saw that your team is currently hiring for logistics roles, which often signals increasing operational complexity or volume.
+We’re currently running regular freight capacity between Stockholm and Gothenburg, and in many cases like yours, we can support part of that growth with flexible return capacity.
+Instead of committing to additional fixed capacity, some companies use this as a way to absorb peak demand more efficiently.
+Would it make sense to have a quick look at whether this could support your current setup?
+
+3. Sustainability Angle (VERY EINRIDE-FIT)
+Subject: Reducing emissions on your Stockholm–Gothenburg transport
+Hi [Name],
+I came across your sustainability initiatives, particularly your focus on reducing logistics-related emissions.
+We’re currently operating electric freight routes between Stockholm and Gothenburg, with available return capacity that can be used without disrupting existing supply chains.
+For companies with similar goals, this has been an effective way to reduce emissions on specific lanes without requiring a full logistics redesign.
+Would you be open to exploring if this could apply to your current transport flows?
+
+4. Cluster Opportunity (THIS IS YOUR WOW)
+Subject: A shared logistics opportunity in [Region]
+Hi [Name],
+We’ve identified a growing cluster of logistics activity in the [Norrköping / Jönköping] area, where multiple companies are increasing outbound shipments toward Gothenburg.
+Based on this, we see an opportunity to combine smaller flows into a shared transport solution using existing return capacity.
+This typically allows companies to access more efficient transport without needing full truck volumes individually.
+We believe your operations could fit well into this setup.
+Would you be open to a quick discussion to explore this?
+
+5. Direct Opportunity Framing (STRONGEST)
+Subject: Available capacity for your Stockholm–Gothenburg flow
+Hi [Name],
+We currently have available return capacity between Stockholm and Gothenburg on a recurring basis.
+Based on your operations in [Location / Industry], this could potentially support part of your existing transport needs — especially for flexible or non-time-critical shipments.
+Rather than introducing a new logistics setup, this works as an extension of your current flows, using capacity that is already in motion.
+Would it be worth a quick conversation to see if there’s a fit?
+""".strip()
+
+
 # SNI → plain-English industry label for the prompt
 _SNI_LABELS: dict[str, str] = {
     "49": "road freight / 3PL",
@@ -148,6 +192,9 @@ def _build_prompt(prospect: Prospect, sni_result: SniLoadResult) -> str:
         electric autonomous freight company. Write a personalized outreach email to
         the logistics or supply-chain manager at the prospect below.
 
+        Use the following examples to guide your tone, structure, and angle:
+        {_FEW_SHOT_EXAMPLES}
+
         RULES:
         - Maximum 150 words (body only, no subject line needed).
         - Tone: confident, data-driven, not pushy. Avoid generic buzzwords.
@@ -173,6 +220,7 @@ def _build_prompt(prospect: Prospect, sni_result: SniLoadResult) -> str:
 
         Write the email body now:
     """).strip()
+
 
 
 # ---------------------------------------------------------------------------
