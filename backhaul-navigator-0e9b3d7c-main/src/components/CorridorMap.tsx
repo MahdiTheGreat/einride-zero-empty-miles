@@ -6,26 +6,37 @@ import { CORRIDOR_LINE, CORRIDOR_POLYGON, STOCKHOLM, GOTHENBURG } from "@/data/w
 import { useTheme } from "@/hooks/use-theme";
 
 // Patch: react-leaflet + React 19 strict mode double-initializes the map.
-// React 19's callback refs fire three times in dev: node → null → node.
-// The second `node` call creates a new L.Map on the same container, producing
-// duplicate panes and conflicting drag handlers. We must fully clean the
-// container (remove Leaflet-created children, clear internal state) before
-// the second initialization so the new map gets a fresh start.
+// React 19's callback refs fire: node → null → node, creating two L.Map
+// instances on the same container. The old map's drag handler fires on a
+// detached pane and throws. We solve this in two parts:
+//
+// 1. _initContainer patch: when a second map is created on the same container,
+//    properly remove() the old map (via prototype, bypassing instance no-op)
+//    so its event handlers are cleaned up. Then clear the container.
+//
+// 2. Instance map.remove = no-op (set in ref callback below): prevents
+//    react-leaflet's effect cleanup from destroying the LIVE map's panes
+//    and handlers during the strict-mode cleanup/re-run cycle.
+const _containerToMap = new WeakMap<HTMLElement, L.Map>();
 const origInitContainer = (L.Map.prototype as any)._initContainer;
 (L.Map.prototype as any)._initContainer = function (id: any) {
   const container = typeof id === "string" ? document.getElementById(id) : id;
   if (container && (container as any)._leaflet_id) {
-    // Remove all Leaflet-created DOM children (panes, control containers).
-    // These are NOT React-managed elements, so safe to remove.
-    while (container.firstChild) {
-      container.removeChild(container.firstChild);
+    // Properly remove the OLD map instance (bypass instance no-op via prototype)
+    const oldMap = _containerToMap.get(container);
+    if (oldMap) {
+      try { L.Map.prototype.remove.call(oldMap); } catch (_) { /* best effort */ }
+      _containerToMap.delete(container);
     }
-    // Clear Leaflet's internal state so the new instance fully reinitializes
+    // Belt-and-suspenders: clear any remaining state
+    while (container.firstChild) container.removeChild(container.firstChild);
     delete (container as any)._leaflet_id;
     delete (container as any)._leaflet_events;
     delete (container as any)._leaflet_events_count;
   }
-  return origInitContainer.call(this, id);
+  const result = origInitContainer.call(this, id);
+  if (container) _containerToMap.set(container, this);
+  return result;
 };
 
 export type MapItem = {
@@ -232,7 +243,15 @@ export function CorridorMap({
   return (
     <div className="relative h-full w-full">
       <MapContainer
-        ref={(m) => { if (m) mapRef.current = m; }}
+        ref={(m) => {
+          if (m) {
+            mapRef.current = m;
+            // No-op instance remove: prevents react-leaflet's effect cleanup from
+            // destroying panes/handlers during the strict-mode cycle. The _initContainer
+            // patch above uses L.Map.prototype.remove (the real one) when needed.
+            (m as any).remove = () => m;
+          }
+        }}
         center={center}
         zoom={7}
         scrollWheelZoom
