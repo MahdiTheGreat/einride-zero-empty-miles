@@ -5,17 +5,23 @@ import "leaflet/dist/leaflet.css";
 import { CORRIDOR_LINE, CORRIDOR_POLYGON, STOCKHOLM, GOTHENBURG } from "@/data/warehouses";
 import { useTheme } from "@/hooks/use-theme";
 
-// Patch: react-leaflet + React 19 strict mode causes "Map container is already initialized"
-// because React reuses the DOM element on remount. We must clear ALL Leaflet-tracked state
-// on the container, including event listener bookkeeping, so the new instance can fully
-// reinitialize (including drag handlers).
+// Patch: react-leaflet + React 19 strict mode double-initializes the map.
+// React 19's callback refs fire three times in dev: node → null → node.
+// The second `node` call creates a new L.Map on the same container, producing
+// duplicate panes and conflicting drag handlers. We must fully clean the
+// container (remove Leaflet-created children, clear internal state) before
+// the second initialization so the new map gets a fresh start.
 const origInitContainer = (L.Map.prototype as any)._initContainer;
 (L.Map.prototype as any)._initContainer = function (id: any) {
   const container = typeof id === "string" ? document.getElementById(id) : id;
   if (container && (container as any)._leaflet_id) {
+    // Remove all Leaflet-created DOM children (panes, control containers).
+    // These are NOT React-managed elements, so safe to remove.
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
+    }
+    // Clear Leaflet's internal state so the new instance fully reinitializes
     delete (container as any)._leaflet_id;
-    // Remove Leaflet's internal DOM-event bookkeeping so new instance can re-bindall
-    // handlers (drag, scroll-zoom, etc.) cleanly.
     delete (container as any)._leaflet_events;
     delete (container as any)._leaflet_events_count;
   }
@@ -32,6 +38,7 @@ export type MapItem = {
   description?: string;
   detourMin?: number;
   priority?: "HIGH" | "MEDIUM" | "LOW" | "INCOMPATIBLE";
+  lanePriceEur?: number;
 };
 
 function FlyTo({ target, zoom = 10 }: { target: [number, number] | null; zoom?: number }) {
@@ -191,24 +198,32 @@ export function CorridorMap({
         markerBorder: "#0E1A0E",
       };
 
+  // Distinct colors for detour routes — readable on both light/dark tiles
+  const DETOUR_COLORS = isDark
+    ? ["#FF6B6B", "#4ECDC4", "#FFD93D", "#6C5CE7", "#FF8A5C", "#00CEC9", "#E056A0", "#74B9FF"]
+    : ["#E74C3C", "#00897B", "#F57F17", "#5E35B1", "#E65100", "#00838F", "#AD1457", "#1565C0"];
+
   function tier(score: number) {
     if (score >= 80) return p.high;
     if (score >= 50) return p.med;
     return p.low;
   }
 
-  function fitIcon(score: number, state: "default" | "hover" | "selected") {
+  function fitIcon(score: number, state: "default" | "hover" | "selected", lanePriceEur?: number) {
     const t = tier(score);
     const size = state === "selected" ? 38 : state === "hover" ? 34 : 30;
     const borderW = state === "selected" ? 2 : 1;
     const ringW = state === "selected" ? 10 : state === "hover" ? 6 : 0;
+    const priceLabel = lanePriceEur != null ? `€${Math.round(lanePriceEur).toLocaleString()}` : "";
+    const totalW = priceLabel ? size + 50 : size;
     return L.divIcon({
       className: "einride-fit-marker",
-      html: `<div style="position:relative;width:${size}px;height:${size}px;">
-        ${ringW ? `<div style="position:absolute;inset:${-ringW}px;border-radius:9999px;background:${t.ring};"></div>` : ""}
-        <div style="position:relative;width:${size}px;height:${size}px;border-radius:9999px;background:${t.fill};color:${t.text};border:${borderW}px solid ${p.markerBorder};display:flex;align-items:center;justify-content:center;font:600 ${size >= 34 ? 13 : 12}px/1 'Helvetica Neue',sans-serif;letter-spacing:-0.01em;${state === "selected" ? "box-shadow:0 0 0 1px " + p.route + ";" : ""}">${score}</div>
+      html: `<div style="position:relative;display:flex;align-items:center;gap:4px;width:${totalW}px;height:${size}px;">
+        ${ringW ? `<div style="position:absolute;inset:${-ringW}px ${priceLabel ? "auto" : `${-ringW}px`} ${-ringW}px ${-ringW}px;width:${size + ringW * 2}px;height:${size + ringW * 2}px;border-radius:9999px;background:${t.ring};"></div>` : ""}
+        <div style="position:relative;flex-shrink:0;width:${size}px;height:${size}px;border-radius:9999px;background:${t.fill};color:${t.text};border:${borderW}px solid ${p.markerBorder};display:flex;align-items:center;justify-content:center;font:600 ${size >= 34 ? 13 : 12}px/1 'Helvetica Neue',sans-serif;letter-spacing:-0.01em;${state === "selected" ? "box-shadow:0 0 0 1px " + p.route + ";" : ""}">${score}</div>
+        ${priceLabel ? `<div style="font:600 11px/1 'Helvetica Neue',sans-serif;color:${t.text};background:${t.fill};border:${borderW}px solid ${p.markerBorder};border-radius:4px;padding:2px 5px;white-space:nowrap;">${priceLabel}</div>` : ""}
       </div>`,
-      iconSize: [size, size],
+      iconSize: [totalW, size],
       iconAnchor: [size / 2, size / 2],
     });
   }
@@ -221,6 +236,7 @@ export function CorridorMap({
         center={center}
         zoom={7}
         scrollWheelZoom
+        dragging
         zoomControl={false}
         className="h-full w-full"
         style={{ background: p.bg }}
@@ -291,29 +307,41 @@ export function CorridorMap({
           />
         )}
 
-        {/* Detour route polylines (Stockholm → candidate → Gothenburg) for HIGH-priority items */}
-        {items.map((w) => {
-          if (w.priority !== "HIGH" && w.id !== selectedId && w.id !== hoveredId) return null;
-          if (w.priority === "INCOMPATIBLE") return null;
-          const isSel = w.id === selectedId;
-          const isHov = w.id === hoveredId;
-          const dim = (selectedId || hoveredId) && !isSel && !isHov;
-          const positions: [number, number][] = [STOCKHOLM, [w.lat, w.lng], GOTHENBURG];
-          return (
-            <Polyline
-              key={`detour-${w.id}`}
-              positions={positions}
-              pathOptions={{
-                color: p.route,
-                weight: isSel ? 2.5 : isHov ? 2 : 1.25,
-                opacity: isSel ? 0.95 : isHov ? 0.85 : dim ? 0.08 : 0.3,
-                dashArray: isSel ? undefined : "6 6",
-                lineCap: "round",
-              }}
-              interactive={false}
-            />
+        {/* Detour route polylines (Stockholm → candidate → Gothenburg) — color-coded */}
+        {(() => {
+          // Build stable color assignment for visible detour items
+          const visibleDetours = items.filter(
+            (w) => w.priority !== "INCOMPATIBLE" && (w.priority === "HIGH" || w.id === selectedId || w.id === hoveredId),
           );
-        })}
+          const colorMap = new Map<string, string>();
+          visibleDetours.forEach((w, i) => {
+            colorMap.set(w.id, DETOUR_COLORS[i % DETOUR_COLORS.length]);
+          });
+
+          return items.map((w) => {
+            if (w.priority !== "HIGH" && w.id !== selectedId && w.id !== hoveredId) return null;
+            if (w.priority === "INCOMPATIBLE") return null;
+            const isSel = w.id === selectedId;
+            const isHov = w.id === hoveredId;
+            const dim = (selectedId || hoveredId) && !isSel && !isHov;
+            const color = colorMap.get(w.id) ?? DETOUR_COLORS[0];
+            const positions: [number, number][] = [STOCKHOLM, [w.lat, w.lng], GOTHENBURG];
+            return (
+              <Polyline
+                key={`detour-${w.id}`}
+                positions={positions}
+                pathOptions={{
+                  color,
+                  weight: isSel ? 5 : isHov ? 4 : 3,
+                  opacity: isSel ? 0.95 : isHov ? 0.85 : dim ? 0.15 : 0.6,
+                  dashArray: isSel ? undefined : "6 6",
+                  lineCap: "round",
+                }}
+                interactive={false}
+              />
+            );
+          });
+        })()}
 
         {/* Distance label near hovered or selected warehouse */}
         {(() => {
@@ -356,7 +384,7 @@ export function CorridorMap({
             <Marker
               key={w.id}
               position={[w.lat, w.lng]}
-              icon={fitIcon(w.fitScore, state)}
+              icon={fitIcon(w.fitScore, state, w.lanePriceEur)}
               zIndexOffset={isSel ? 1000 : isHov ? 500 : 0}
               eventHandlers={{ click: () => onSelect(w.id) }}
             >

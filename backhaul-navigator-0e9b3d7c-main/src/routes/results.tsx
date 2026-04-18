@@ -58,7 +58,7 @@ function ResultsPage() {
   const [industry, setIndustry] = useState("all");
   const [eco, setEco] = useState("all");
   const [location, setLocation] = useState("all");
-  const [minScore, setMinScore] = useState([0]);
+  const [minScore, setMinScore] = useState([50]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [flyToId, setFlyToId] = useState<string | null>(null);
@@ -137,6 +137,7 @@ function ResultsPage() {
       description: c.shortDescription,
       detourMin: c.detourMin,
       priority: c.rank.priority,
+      lanePriceEur: c.lanePricing?.lane_price_eur,
     }));
   }, [filtered]);
 

@@ -140,6 +140,11 @@ export function CompanyCardExpandable({
                   <span className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground data-num">
                     +{company.detourMin.toFixed(1)} min detour
                   </span>
+                  {company.lanePricing && (
+                    <span className="text-[11px] uppercase tracking-[0.1em] text-foreground data-num">
+                      ~€{Math.round(company.lanePricing.lane_price_eur).toLocaleString()}
+                    </span>
+                  )}
                   {company.rank.co2_saved_kg > 0 && (
                     <span className="text-[11px] uppercase tracking-[0.1em] text-success data-num">
                       −{company.rank.co2_saved_kg.toFixed(0)} kg CO₂
@@ -253,6 +258,12 @@ export function CompanyCardExpandable({
                 <span className="label-eyebrow">Detour</span>
                 <div className="mt-0.5 text-[12px] text-foreground data-num">
                   +{company.detourMin.toFixed(1)} min
+                </div>
+              </div>
+              <div>
+                <span className="label-eyebrow">Est. revenue</span>
+                <div className="mt-0.5 text-[12px] text-foreground data-num">
+                  {company.lanePricing ? `€${Math.round(company.lanePricing.lane_price_eur).toLocaleString()}` : "—"}
                 </div>
               </div>
               <div>
