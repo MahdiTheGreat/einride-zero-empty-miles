@@ -2,16 +2,22 @@
 
 import json
 import re
+import time
 from pathlib import Path
 
+import requests
+
 from rank_metrics import BackhaulRanker, load_scraped_leads_from_csv
+
+OSRM_BASE = "http://router.project-osrm.org/route/v1/driving"
+STOCKHOLM = (18.065, 59.333)  # lon, lat
+GOTHENBURG = (11.970, 57.706)  # lon, lat
 
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data" / "backhaul_candidates.csv"
-DEBUG_MAP = ROOT / "debug_map.html"
 OUT_MAP = ROOT / "scored_map.html"
 
 # ---------------------------------------------------------------------------
@@ -66,14 +72,66 @@ ranked = sorted(
 top5 = ranked[:5]
 
 # ---------------------------------------------------------------------------
-# 2. Extract route coordinates from existing debug_map.html
+# 2. Fetch OSRM routes: base + one detour per top-5 candidate
 # ---------------------------------------------------------------------------
-route_coords_js = "[]"
-if DEBUG_MAP.exists():
-    text = DEBUG_MAP.read_text(encoding="utf-8")
-    m = re.search(r"const routeCoords = (\[.+?\]);", text, re.DOTALL)
-    if m:
-        route_coords_js = m.group(1)
+
+
+def osrm_route(waypoints: list[tuple[float, float]]) -> dict | None:
+    """Fetch an OSRM route through waypoints [(lon,lat), ...].
+    Returns {"coords": [[lat,lon],...], "duration_s": float, "distance_m": float} or None."""
+    coords_str = ";".join(f"{lon},{lat}" for lon, lat in waypoints)
+    url = f"{OSRM_BASE}/{coords_str}?overview=full&geometries=geojson"
+    try:
+        resp = requests.get(url, timeout=30, headers={"User-Agent": "einride-backhaul/0.1"})
+        resp.raise_for_status()
+        data = resp.json()
+        if data.get("code") != "Ok" or not data.get("routes"):
+            return None
+        route = data["routes"][0]
+        # GeoJSON coords are [lon, lat] — flip to [lat, lon] for Leaflet
+        geojson_coords = route["geometry"]["coordinates"]
+        leaflet_coords = [[c[1], c[0]] for c in geojson_coords]
+        return {
+            "coords": leaflet_coords,
+            "duration_s": route["duration"],
+            "distance_m": route["distance"],
+        }
+    except (requests.RequestException, ValueError, KeyError) as exc:
+        print(f"  OSRM error: {exc}")
+        return None
+
+
+print("Fetching base route Stockholm → Gothenburg...")
+base_route = osrm_route([STOCKHOLM, GOTHENBURG])
+if not base_route:
+    raise SystemExit("Failed to fetch base route from OSRM")
+base_duration_s = base_route["duration_s"]
+base_duration_min = base_duration_s / 60
+print(f"  Base route: {base_route['distance_m']/1000:.0f} km, {base_duration_min:.1f} min")
+
+detour_routes = []
+for i, r in enumerate(top5):
+    wp = (r["lon"], r["lat"])
+    print(f"Fetching detour route via #{i+1} {r['company']} ({r['city']})...")
+    time.sleep(1)  # respect OSRM rate limits
+    detour = osrm_route([STOCKHOLM, wp, GOTHENBURG])
+    if detour:
+        added_min = (detour["duration_s"] - base_duration_s) / 60
+        detour["added_min"] = round(added_min, 1)
+        detour["company"] = r["company"]
+        detour["rank"] = i + 1
+        print(f"  Detour: {detour['distance_m']/1000:.0f} km, +{detour['added_min']} min")
+    else:
+        detour = {
+            "coords": [],
+            "duration_s": 0,
+            "distance_m": 0,
+            "added_min": 0,
+            "company": r["company"],
+            "rank": i + 1,
+        }
+        print("  (route fetch failed, skipping geometry)")
+    detour_routes.append(detour)
 
 # ---------------------------------------------------------------------------
 # 3. Build the scored map HTML
@@ -111,10 +169,16 @@ markers_js = json.dumps(
             "route_match_score": round(r["route_match_score"], 2),
             "capacity_fit": r["capacity_fit"],
             "radius": blob_radius(r["final_score"]),
+            "detour_added_min": detour_routes[i]["added_min"],
         }
         for i, r in enumerate(top5)
     ],
     indent=2,
+)
+
+base_route_js = json.dumps(base_route["coords"])
+detour_routes_js = json.dumps(
+    [{"coords": d["coords"], "added_min": d["added_min"], "rank": d["rank"], "company": d["company"]} for d in detour_routes]
 )
 
 html = f"""\
@@ -154,6 +218,11 @@ html = f"""\
     background: transparent; border: none; font-weight: 700;
     font-size: 12px; color: #1e293b; white-space: nowrap;
   }}
+  .route-label {{
+    background: rgba(255,255,255,0.92); border: none; border-radius: 4px;
+    padding: 2px 6px; font-weight: 700; font-size: 11px; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }}
 </style>
 </head>
 <body>
@@ -161,7 +230,8 @@ html = f"""\
 <script>
 // --- DATA ---
 const top5 = {markers_js};
-const routeCoords = {route_coords_js};
+const baseRoute = {base_route_js};
+const detourRoutes = {detour_routes_js};
 
 // --- MAP ---
 const map = L.map("map").setView([58.5, 14.5], 7);
@@ -171,20 +241,44 @@ L.tileLayer("https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}
   subdomains: "abcd",
 }}).addTo(map);
 
-// Base route polyline
-L.polyline(routeCoords, {{ color: "#2563eb", weight: 4, opacity: 0.6 }}).addTo(map);
+// Base route polyline (direct Stockholm → Gothenburg)
+L.polyline(baseRoute, {{ color: "#94a3b8", weight: 3, opacity: 0.5, dashArray: "8 6" }}).addTo(map)
+  .bindTooltip("Direct: Stockholm \u2192 Gothenburg ({base_duration_min:.0f} min)", {{ sticky: true }});
 
 // Endpoints
 L.circleMarker([57.706, 11.97], {{
-  radius: 7, color: "#111", fillColor: "#111", fillOpacity: 1, weight: 1.5,
-}}).bindTooltip("Gothenburg (origin)", {{ permanent: false }}).addTo(map);
+  radius: 8, color: "#111", fillColor: "#111", fillOpacity: 1, weight: 1.5,
+}}).bindTooltip("Gothenburg (origin)", {{ permanent: true, direction: "left", className: "route-label" }}).addTo(map);
 
 L.circleMarker([59.333, 18.065], {{
-  radius: 7, color: "#111", fillColor: "#111", fillOpacity: 1, weight: 1.5,
-}}).bindTooltip("Stockholm (dest)", {{ permanent: false }}).addTo(map);
+  radius: 8, color: "#111", fillColor: "#111", fillOpacity: 1, weight: 1.5,
+}}).bindTooltip("Stockholm (dest)", {{ permanent: true, direction: "right", className: "route-label" }}).addTo(map);
 
 // Colour palette for top 5
 const palette = ["#16a34a", "#22d3ee", "#a855f7", "#f97316", "#ec4899"];
+
+// Draw detour routes
+detourRoutes.forEach((dr, idx) => {{
+  if (!dr.coords || dr.coords.length === 0) return;
+  const color = palette[idx % palette.length];
+  const line = L.polyline(dr.coords, {{
+    color: color,
+    weight: 4,
+    opacity: 0.7,
+  }}).addTo(map);
+  line.bindTooltip(`#${{dr.rank}} ${{dr.company}}: +${{dr.added_min}} min`, {{ sticky: true }});
+
+  // Place a permanent delay label at roughly the midpoint of the route
+  const mid = dr.coords[Math.floor(dr.coords.length / 2)];
+  L.marker(mid, {{
+    icon: L.divIcon({{
+      className: "route-label",
+      html: `<span style="color:${{color}}">+${{dr.added_min}} min</span>`,
+      iconAnchor: [-8, 12],
+    }}),
+    interactive: false,
+  }}).addTo(map);
+}});
 
 // Candidate blobs
 const group = L.featureGroup();
@@ -221,6 +315,7 @@ top5.forEach((m, idx) => {{
         <tr><td>Route match</td><td>${{m.route_match_score}}</td></tr>
         <tr><td>Capacity fit</td><td>${{m.capacity_fit}}</td></tr>
         <tr><td>Detour (mi)</td><td>${{m.detour_miles}}</td></tr>
+        <tr><td>Added delay</td><td><b>+${{m.detour_added_min}} min</b> (OSRM)</td></tr>
       </table>
     </div>`;
   circle.bindPopup(popup, {{ maxWidth: 360 }});
@@ -245,6 +340,7 @@ legend.onAdd = function() {{
   top5.forEach((m, idx) => {{
     rows += `<i style="background:${{palette[idx]}}"></i>#${{m.rank}} ${{m.company}} (${{m.final_score}})<br>`;
   }});
+  rows += '<i style="background:#94a3b8"></i>Direct route ({base_duration_min:.0f} min)<br>';
   rows += '<i style="background:#111"></i>Route endpoints';
   div.innerHTML = rows;
   return div;

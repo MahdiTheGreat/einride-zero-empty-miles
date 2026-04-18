@@ -16,6 +16,7 @@ import json
 import logging
 import math
 import os
+import re
 import time
 from pathlib import Path
 
@@ -32,11 +33,11 @@ GOTHENBURG_LON, GOTHENBURG_LAT = 11.970, 57.706
 STOCKHOLM_LON, STOCKHOLM_LAT = 18.065, 59.333
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
-ABPI_BASE = "https://abpi.se/api/v1"
+ABPI_BASE = "https://abpi.se/api"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org"
 OSRM_BASE = "http://router.project-osrm.org/route/v1/driving"
 
-BBOX = "55.5,11.5,59.5,18.5"  # south,west,north,east
+BBOX = "56.0,12.5,59.5,18.5"  # south,west,north,east — excludes Denmark
 
 USER_AGENT = "einride-backhaul-scraper/0.1 (hackathon project)"
 
@@ -49,7 +50,13 @@ if _env_path.exists():
             _k, _, _v = _line.partition("=")
             os.environ.setdefault(_k.strip(), _v.strip())
 
-ABPI_TOKEN: str = os.environ.get("ABPI_TOKEN", "")
+ABPI_API_KEY: str = os.environ.get("ABPI_TOKEN", "")
+ABPI_EMAIL: str = os.environ.get("ABPI_EMAIL", "")
+ABPI_CLIENT_NAME: str = os.environ.get("ABPI_CLIENT_NAME", "")
+
+CACHE_DIR = Path(__file__).resolve().parent.parent / ".cache"
+
+_abpi_bearer_token: str = ""
 
 CSV_COLUMNS = [
     "company_name",
@@ -71,74 +78,85 @@ CSV_COLUMNS = [
 ]
 
 SEED_COMPANIES = [
-    {
-        "company_name": "DB Schenker terminal",
-        "city": "Jönköping",
-        "lat": 57.74,
-        "lon": 14.20,
-        "sni_code": "52.10",
-        "facility_type": "3pl",
-        "freight_type": "dry_van",
-    },
-    {
-        "company_name": "Catena Ingelsta",
-        "city": "Norrköping",
-        "lat": 58.57,
-        "lon": 16.15,
-        "sni_code": "52.10",
-        "facility_type": "3pl",
-        "freight_type": "dry_van",
-    },
-    {
-        "company_name": "Apotea DC",
-        "city": "Morgongåva",
-        "lat": 59.97,
-        "lon": 16.97,
-        "sni_code": "46.46",
-        "facility_type": "warehouse",
-        "freight_type": "dry_van",
-    },
-    {
-        "company_name": "Volvo Cars logistics",
-        "city": "Gothenburg",
-        "lat": 57.72,
-        "lon": 11.97,
-        "sni_code": "29.10",
-        "facility_type": "manufacture",
-        "freight_type": "dry_van",
-    },
-    {
-        "company_name": "Scania parts",
-        "city": "Södertälje",
-        "lat": 59.19,
-        "lon": 17.63,
-        "sni_code": "29.10",
-        "facility_type": "manufacture",
-        "freight_type": "dry_van",
-    },
-    {
-        "company_name": "IKEA supply DC",
-        "city": "Eskilstuna",
-        "lat": 59.36,
-        "lon": 16.48,
-        "sni_code": "46.49",
-        "facility_type": "warehouse",
-        "freight_type": "dry_van",
-    },
-    {
-        "company_name": "Elgiganten DC",
-        "city": "Jönköping",
-        "lat": 57.78,
-        "lon": 14.16,
-        "sni_code": "46.43",
-        "facility_type": "warehouse",
-        "freight_type": "dry_van",
-    },
+    # --- Confirmed Einride partners / customers ---
+    {"company_name": "DB Schenker terminal", "city": "Jönköping", "lat": 57.74, "lon": 14.20, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "Catena Ingelsta", "city": "Norrköping", "lat": 58.57, "lon": 16.15, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "Apotea DC", "city": "Morgongåva", "lat": 59.97, "lon": 16.97, "sni_code": "46.46", "facility_type": "warehouse", "freight_type": "dry_van"},
+    {"company_name": "Volvo Cars Torslanda", "city": "Gothenburg", "lat": 57.72, "lon": 11.97, "sni_code": "29.10", "facility_type": "manufacture", "freight_type": "dry_van"},
+    # --- Automotive corridor ---
+    {"company_name": "Scania Södertälje", "city": "Södertälje", "lat": 59.19, "lon": 17.63, "sni_code": "29.10", "facility_type": "manufacture", "freight_type": "dry_van"},
+    {"company_name": "Volvo Trucks Gothenburg", "city": "Gothenburg", "lat": 57.715, "lon": 11.945, "sni_code": "29.10", "facility_type": "manufacture", "freight_type": "dry_van"},
+    {"company_name": "Volvo Penta", "city": "Gothenburg", "lat": 57.707, "lon": 11.938, "sni_code": "29.10", "facility_type": "manufacture", "freight_type": "dry_van"},
+    {"company_name": "SKF Gothenburg", "city": "Gothenburg", "lat": 57.727, "lon": 12.008, "sni_code": "28.15", "facility_type": "manufacture", "freight_type": "dry_van"},
+    # --- Major wholesale DCs along E20 ---
+    {"company_name": "IKEA DC Eskilstuna", "city": "Eskilstuna", "lat": 59.36, "lon": 16.48, "sni_code": "46.49", "facility_type": "warehouse", "freight_type": "dry_van"},
+    {"company_name": "Elgiganten DC", "city": "Jönköping", "lat": 57.78, "lon": 14.16, "sni_code": "46.43", "facility_type": "warehouse", "freight_type": "dry_van"},
+    {"company_name": "PostNord Jönköping terminal", "city": "Jönköping", "lat": 57.75, "lon": 14.18, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "DHL Jönköping", "city": "Jönköping", "lat": 57.76, "lon": 14.21, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "DSV Jönköping", "city": "Jönköping", "lat": 57.73, "lon": 14.22, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "Axfood DC Jönköping", "city": "Jönköping", "lat": 57.77, "lon": 14.13, "sni_code": "46.39", "facility_type": "warehouse", "freight_type": "food"},
+    {"company_name": "ICA Kungälv DC", "city": "Kungälv", "lat": 57.87, "lon": 11.97, "sni_code": "46.39", "facility_type": "warehouse", "freight_type": "food"},
+    # --- Norrköping / Linköping cluster ---
+    {"company_name": "PostNord Norrköping terminal", "city": "Norrköping", "lat": 58.59, "lon": 16.17, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "Toyota Material Handling", "city": "Mjölby", "lat": 58.33, "lon": 15.13, "sni_code": "28.22", "facility_type": "manufacture", "freight_type": "dry_van"},
+    {"company_name": "Saab Linköping", "city": "Linköping", "lat": 58.41, "lon": 15.68, "sni_code": "30.30", "facility_type": "manufacture", "freight_type": "dry_van"},
+    # --- Stockholm area ---
+    {"company_name": "PostNord Stockholm terminal", "city": "Stockholm", "lat": 59.37, "lon": 17.97, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "DHL Stockholm Västberga", "city": "Stockholm", "lat": 59.30, "lon": 18.00, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "Bring Stockholm", "city": "Stockholm", "lat": 59.35, "lon": 17.95, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "AstraZeneca Södertälje", "city": "Södertälje", "lat": 59.18, "lon": 17.64, "sni_code": "21.20", "facility_type": "manufacture", "freight_type": "pharma"},
+    # --- Gothenburg port / logistics zone ---
+    {"company_name": "Gothenburg Port logistics", "city": "Gothenburg", "lat": 57.706, "lon": 11.970, "sni_code": "52.24", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "Maersk Gothenburg terminal", "city": "Gothenburg", "lat": 57.70, "lon": 11.93, "sni_code": "52.24", "facility_type": "3pl", "freight_type": "dry_van"},
+    {"company_name": "Stena Line freight terminal", "city": "Gothenburg", "lat": 57.71, "lon": 11.94, "sni_code": "52.29", "facility_type": "3pl", "freight_type": "dry_van"},
+    # --- Alingsås area ---
+    {"company_name": "DHL Alingsås", "city": "Alingsås", "lat": 57.93, "lon": 12.53, "sni_code": "52.10", "facility_type": "3pl", "freight_type": "dry_van"},
 ]
 
 GENERIC_NAMES = frozenset(
     {"warehouse", "building", "industri", "industrial", "lager", "byggnad", ""}
 )
+
+TEST_COMPANIES = [
+    "DB Schenker",
+    "Catena",
+    "Apotea",
+    "Volvo Cars",
+    "Scania",
+    "IKEA",
+    "Elgiganten",
+    "PostNord",
+    "DHL",
+    "H&M",
+]
+
+_AREA_PATTERNS = re.compile(
+    r"(industriomr|verksamhetsomr|industriby|industrigallerian|"
+    r"industri\s+omr|industriområde|verksamhetsområde|"
+    r"f\.?d\.?\s|bruk$|sågen$|verket$|hamn$|depå$|"
+    r"havn$|erhvervsomr|vattenverk)",
+    flags=re.IGNORECASE,
+)
+
+
+def looks_like_company(name: str) -> bool:
+    """True if name looks like an actual company rather than an OSM area label."""
+    if not name or len(name) < 4:
+        return False
+    if name.lower() in GENERIC_NAMES:
+        return False
+    if _AREA_PATTERNS.search(name):
+        return False
+    if re.match(r"^[\d\s\-]+$", name):
+        return False
+    return True
+
+
+def matches_test_company(name: str) -> bool:
+    """True if name contains any TEST_COMPANIES entry (case-insensitive)."""
+    name_lower = name.lower()
+    return any(tc.lower() in name_lower for tc in TEST_COMPANIES)
+
 
 # ---------------------------------------------------------------------------
 # SNI code mapping
@@ -247,6 +265,14 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+def _normalise_nace(code: str) -> str:
+    """Convert ABPI 5-digit NACE format '52100' → SNI dot format '52.10'."""
+    code = code.strip()
+    if not code.isdigit() or len(code) < 4:
+        return code
+    return f"{code[:2]}.{code[2:4]}"
+
+
 def _sni_division(sni_code: str) -> str:
     """Extract the 2-digit division from an SNI code like '46.43' → '46'."""
     if not sni_code:
@@ -344,18 +370,40 @@ def _http_get(
         return None
 
 
+def _abpi_authenticate() -> str:
+    """Exchange API key for a Bearer token via OAuth. Returns token or empty string."""
+    if not (ABPI_API_KEY and ABPI_EMAIL and ABPI_CLIENT_NAME):
+        return ""
+    try:
+        resp = requests.post(
+            f"{ABPI_BASE}/oauth/token",
+            json={"api_key": ABPI_API_KEY, "email": ABPI_EMAIL, "client_name": ABPI_CLIENT_NAME},
+            headers={"User-Agent": USER_AGENT, "Content-Type": "application/json"},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        token = resp.json().get("access_token", "")
+        if token:
+            log.info("ABPI OAuth: obtained Bearer token (expires in %ss)", resp.json().get("expires_in", "?"))
+        return token
+    except requests.RequestException as exc:
+        log.warning("ABPI OAuth token exchange failed: %s", exc)
+        return ""
+
+
 def _abpi_get(url: str, params: dict | None = None) -> requests.Response | None:
-    """ABPI request with Bearer auth and retry on 429."""
+    """ABPI request with optional Bearer auth and retry on 429."""
+    global _abpi_bearer_token  # noqa: PLW0603
     hdrs: dict[str, str] = {"User-Agent": USER_AGENT}
-    if ABPI_TOKEN:
-        hdrs["Authorization"] = f"Bearer {ABPI_TOKEN}"
+    if _abpi_bearer_token:
+        hdrs["Authorization"] = f"Bearer {_abpi_bearer_token}"
 
     max_retries = 3
     for attempt in range(max_retries + 1):
         try:
             resp = requests.get(url, params=params, headers=hdrs, timeout=15)
             if resp.status_code == 429:
-                wait = min(2 ** (attempt + 1), 30)
+                wait = min(2 ** (attempt + 2), 30)
                 retry_after = resp.headers.get("Retry-After")
                 if retry_after and retry_after.isdigit():
                     wait = int(retry_after)
@@ -374,6 +422,35 @@ def _abpi_get(url: str, params: dict | None = None) -> requests.Response | None:
 
 
 # ---------------------------------------------------------------------------
+# Cache helpers
+# ---------------------------------------------------------------------------
+
+
+def _cache_path(name: str) -> Path:
+    return CACHE_DIR / f"{name}.json"
+
+
+def _load_cache(name: str) -> list[dict] | None:
+    p = _cache_path(name)
+    if not p.exists():
+        return None
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        log.info("Loaded %d cached rows from %s", len(data), p.name)
+        return data
+    except (json.JSONDecodeError, OSError) as exc:
+        log.warning("Cache read failed for %s: %s", p.name, exc)
+        return None
+
+
+def _save_cache(name: str, data: list[dict]) -> None:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    p = _cache_path(name)
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    log.info("Cached %d rows to %s", len(data), p.name)
+
+
+# ---------------------------------------------------------------------------
 # Step 1 — Overpass
 # ---------------------------------------------------------------------------
 
@@ -381,14 +458,14 @@ def _abpi_get(url: str, params: dict | None = None) -> requests.Response | None:
 def query_overpass() -> list[dict]:
     """Query OSM Overpass for named industrial/warehouse buildings along E20."""
     query = f"""
-[out:json][timeout:90];
+[out:json][timeout:180];
 (
   way["building"="warehouse"]({BBOX});
   way["building"="industrial"]({BBOX});
   way["building"="manufacture"]({BBOX});
   way["landuse"="industrial"]["name"]({BBOX});
 );
-out geom tags;
+out center tags;
 """
     log.info("Querying Overpass API (may take a minute)…")
     try:
@@ -396,7 +473,7 @@ out geom tags;
             OVERPASS_URL,
             data={"data": query},
             headers={"User-Agent": USER_AGENT},
-            timeout=120,
+            timeout=200,
         )
         resp.raise_for_status()
     except requests.RequestException as exc:
@@ -410,7 +487,7 @@ out geom tags;
     for el in elements:
         tags = el.get("tags", {})
         name = (tags.get("operator") or tags.get("name") or "").strip()
-        if not name or name.lower() in GENERIC_NAMES:
+        if not looks_like_company(name):
             continue
 
         geom = el.get("geometry", [])
@@ -485,9 +562,10 @@ def fill_missing_cities(candidates: list[dict], max_calls: int = 30) -> None:
 
 def enrich_abpi(candidates: list[dict]) -> list[dict]:
     """Enrich OSM candidates with company data from ABPI.se."""
-    if not ABPI_TOKEN:
-        log.warning("ABPI_TOKEN not set — skipping ABPI enrichment (set it in .env)")
-        return candidates
+    global _abpi_bearer_token  # noqa: PLW0603
+    # Attempt OAuth if credentials are available
+    if ABPI_API_KEY and ABPI_EMAIL and ABPI_CLIENT_NAME and not _abpi_bearer_token:
+        _abpi_bearer_token = _abpi_authenticate()
 
     calls = 0
     enriched = 0
@@ -502,26 +580,32 @@ def enrich_abpi(candidates: list[dict]) -> list[dict]:
         cand = candidates[idx]
         if cand["source"] != "osm" or not cand["company_name"]:
             continue
+        if not looks_like_company(cand["company_name"]):
+            log.debug("Skipping non-company OSM name: %s", cand["company_name"])
+            continue
 
         # Search
-        resp = _abpi_get(f"{ABPI_BASE}/search", params={"q": cand["company_name"]})
+        resp = _abpi_get(f"{ABPI_BASE}/search", params={"query": cand["company_name"]})
         calls += 1
         if resp is None:
             continue
         try:
-            results = resp.json()
+            data = resp.json()
+            results = data.get("results", []) if isinstance(data, dict) else []
         except ValueError:
             continue
         if not results:
+            print(f"No results found for {cand['company_name']}")
             continue
 
-        match = results[0] if isinstance(results, list) else results
-        org_number = match.get("org_number") or match.get("organization_number", "")
+        match = results[0]
+        org_number = match.get("organization_number", "")
         if not org_number:
             continue
 
+        print(f"Result found for {cand['company_name']}")
         # Fetch details
-        detail_resp = _abpi_get(f"{ABPI_BASE}/companies/{org_number}")
+        detail_resp = _abpi_get(f"{ABPI_BASE}/{org_number}/data")
         calls += 1
         if detail_resp is None:
             continue
@@ -533,15 +617,15 @@ def enrich_abpi(candidates: list[dict]) -> list[dict]:
         cand["org_number"] = org_number
         enriched += 1
 
-        # SNI from nace_industries (preferred) or industry.code
+        # SNI from nace_industries (preferred) or current_industry
         sni_code = ""
         nace = detail.get("nace_industries", [])
         if isinstance(nace, list) and nace:
-            sni_code = nace[0].get("code", "")
+            sni_code = _normalise_nace(nace[0].get("code", ""))
         if not sni_code:
-            industry = detail.get("industry", {})
+            industry = detail.get("current_industry", {})
             if isinstance(industry, dict):
-                sni_code = industry.get("code", "")
+                sni_code = _normalise_nace(industry.get("code", ""))
 
         if sni_code:
             cand["sni_code"] = sni_code
@@ -551,18 +635,22 @@ def enrich_abpi(candidates: list[dict]) -> list[dict]:
             cand["freight_type"] = ft
             cand["compatible"] = is_compatible(ft)
 
-        # Address — also grab coordinates if available
+        # Address
         addresses = detail.get("addresses", {})
         visitor = addresses.get("visitor_address", {}) if isinstance(addresses, dict) else {}
         if isinstance(visitor, dict):
-            for field, key in [("address", "street"), ("postcode", "postcode"), ("city", "city")]:
+            for field, key in [("address", "address_line"), ("postcode", "zip_code"), ("city", "post_place")]:
                 if visitor.get(key):
                     cand[field] = visitor[key]
 
-        coords = detail.get("coordinates", {})
-        if isinstance(coords, dict) and coords.get("lat") and coords.get("lon"):
-            cand["lat"] = round(float(coords["lat"]), 6)
-            cand["lon"] = round(float(coords["lon"]), 6)
+        # Coordinates
+        location = detail.get("location", {})
+        coord_list = location.get("coordinates", []) if isinstance(location, dict) else []
+        if coord_list and isinstance(coord_list, list):
+            c = coord_list[0]
+            if c.get("xcoordinate") and c.get("ycoordinate"):
+                cand["lon"] = round(float(c["xcoordinate"]), 6)
+                cand["lat"] = round(float(c["ycoordinate"]), 6)
 
         time.sleep(0.3)
 
@@ -927,30 +1015,66 @@ def main() -> None:
         action="store_true",
         help="Only run seed list + OSRM (skip Overpass & ABPI)",
     )
+    parser.add_argument(
+        "--test",
+        action="store_true",
+        help="Filter to 10 known test companies before ABPI enrichment",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Ignore cached results from previous runs",
+    )
     args = parser.parse_args()
+    use_cache = not args.no_cache
 
     candidates: list[dict] = []
 
     if not args.dry_run:
-        log.info("=== Step 1: Overpass query ===")
-        osm_candidates = query_overpass()
-        candidates.extend(osm_candidates)
+        # Step 1 — Overpass (cache: slow query, stable results)
+        cached_osm = _load_cache("step1_overpass") if use_cache else None
+        if cached_osm is not None:
+            candidates = cached_osm
+        else:
+            log.info("=== Step 1: Overpass query ===")
+            osm_candidates = query_overpass()
+            candidates.extend(osm_candidates)
+            log.info("=== Step 2: Fill missing cities (Nominatim) ===")
+            fill_missing_cities(candidates)
+            if candidates:
+                _save_cache("step1_overpass", candidates)
 
-        log.info("=== Step 2: Fill missing cities (Nominatim) ===")
-        fill_missing_cities(candidates)
+        if args.test:
+            log.info("=== Step 2b: Test filter — keeping only known candidates ===")
+            before = len(candidates)
+            candidates = [c for c in candidates if matches_test_company(c.get("company_name", ""))]
+            log.info(
+                "Test filter: kept %d / %d candidates matching TEST_COMPANIES",
+                len(candidates),
+                before,
+            )
+            for c in candidates:
+                log.info("  matched: %s (%s)", c["company_name"], c.get("city", ""))
 
-        log.info("=== Step 3: ABPI enrichment ===")
-        candidates = enrich_abpi(candidates)
+        # Step 3 — ABPI enrichment (cache: rate-limited API)
+        cache_key = "step3_abpi_test" if args.test else "step3_abpi"
+        cached_abpi = _load_cache(cache_key) if use_cache else None
+        if cached_abpi is not None:
+            candidates = cached_abpi
+        else:
+            log.info("=== Step 3: ABPI enrichment ===")
+            candidates = enrich_abpi(candidates)
 
-        # Apply freight-type inference and SNI metadata for enriched rows.
-        for cand in candidates:
-            sni = cand["sni_code"]
-            if sni and cand["freight_type"] == "unknown":
-                cand["freight_type"] = infer_freight_type(sni)
-                cand["compatible"] = is_compatible(cand["freight_type"])
-            if sni:
-                cand["sni_weight"] = get_sni_weight(sni)
-                cand["sni_activity"] = get_sni_activity(sni)
+            # Apply freight-type inference and SNI metadata for enriched rows.
+            for cand in candidates:
+                sni = cand["sni_code"]
+                if sni and cand["freight_type"] == "unknown":
+                    cand["freight_type"] = infer_freight_type(sni)
+                    cand["compatible"] = is_compatible(cand["freight_type"])
+                if sni:
+                    cand["sni_weight"] = get_sni_weight(sni)
+                    cand["sni_activity"] = get_sni_activity(sni)
+            _save_cache(cache_key, candidates)
 
     else:
         log.info("Dry-run mode — skipping Overpass and ABPI")

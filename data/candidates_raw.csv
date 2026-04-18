@@ -1,7 +1,35 @@
 company_name,org_number,address,city,postcode,lat,lon,sni_code,sni_activity,sni_weight,facility_type,facility_area_m2,detour_min,freight_type,compatible,source
+DB Schenker,556250-3630,Mölndalsvägen 83 4tr,Göteborg,412 85,57.682289,12.000923,52.25,,1.0,warehouse,0,3.7,dry_van,True,osm
+PostNord Sverige AB,556711-5695,Terminalvägen 24,Solna,171 73,59.349473,18.009887,53.10,,0.5,unknown,0,5.0,dry_van,True,osm
+IKEA hämtlager,,Bonnorpsgatan,Linköping,582 73,58.433102,15.598857,,,,warehouse,0,6.5,unknown,True,osm
+IKEA Lager,,Möbelvägen,Jönköping,55652,57.685133,14.147336,,,,warehouse,0,17.7,unknown,True,osm
+Posten Logistik AB;PostNord Logistics AB,,Bäckaskogsvägen,Skövde,54134,58.385807,13.875919,,,,warehouse,0,58.4,unknown,True,osm
+Elgiganten,556471-4474,Franzéngatan 6,Stockholm,112 51,59.339664,18.013456,47.40,,0.5,warehouse,0,4.3,dry_van,True,osm
+DHL Freight,556103-0437,Gustav Iii:S Boulevard 18,Solna,169 73,59.369771,18.017509,52.26,,1.0,warehouse,0,11.8,dry_van,True,osm
+PostNord Strålfors AB,556102-9843,Lumaparksvägen 9,Stockholm,120 31,59.30541,18.096532,18.12,,0.5,unknown,0,7.5,dry_van,True,osm
+DHL Supply Chain,556069-8473,Björnstigen 85,Solna,170 73,59.378867,18.025908,52.26,,1.0,warehouse,0,13.7,dry_van,True,osm
 DB Schenker terminal,,,Jönköping,,57.74,14.2,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,seed
 Catena Ingelsta,,,Norrköping,,58.57,16.15,52.10,Warehousing and storage,1.0,3pl,,11.3,dry_van,True,seed
-Volvo Cars logistics,,,Gothenburg,,57.72,11.97,29.10,Manufacture of motor vehicles,0.9,manufacture,,13.6,dry_van,True,seed
-Scania parts,,,Södertälje,,59.19,17.63,29.10,Manufacture of motor vehicles,0.9,manufacture,,8.8,dry_van,True,seed
-IKEA supply DC,,,Eskilstuna,,59.36,16.48,46.49,"Wholesale: consumer electronics, textiles",0.85,warehouse,,56.2,dry_van,True,seed
+Volvo Cars Torslanda,,,Gothenburg,,57.72,11.97,29.10,Manufacture of motor vehicles,0.9,manufacture,,13.6,dry_van,True,seed
+Scania Södertälje,,,Södertälje,,59.19,17.63,29.10,Manufacture of motor vehicles,0.9,manufacture,,8.8,dry_van,True,seed
+Volvo Trucks Gothenburg,,,Gothenburg,,57.715,11.945,29.10,Manufacture of motor vehicles,0.9,manufacture,,14.7,dry_van,True,seed
+Volvo Penta,,,Gothenburg,,57.707,11.938,29.10,Manufacture of motor vehicles,0.9,manufacture,,19.9,dry_van,True,seed
+SKF Gothenburg,,,Gothenburg,,57.727,12.008,28.15,"Bearings, gears, driving elements (e.g. SKF)",0.75,manufacture,,7.7,dry_van,True,seed
+IKEA DC Eskilstuna,,,Eskilstuna,,59.36,16.48,46.49,"Wholesale: consumer electronics, textiles",0.85,warehouse,,56.2,dry_van,True,seed
 Elgiganten DC,,,Jönköping,,57.78,14.16,46.43,"Wholesale: consumer electronics, textiles",0.85,warehouse,,6.4,dry_van,True,seed
+PostNord Jönköping terminal,,,Jönköping,,57.75,14.18,52.10,Warehousing and storage,1.0,3pl,,8.4,dry_van,True,seed
+DHL Jönköping,,,Jönköping,,57.76,14.21,52.10,Warehousing and storage,1.0,3pl,,27.7,dry_van,True,seed
+DSV Jönköping,,,Jönköping,,57.73,14.22,52.10,Warehousing and storage,1.0,3pl,,23.6,dry_van,True,seed
+Axfood DC Jönköping,,,Jönköping,,57.77,14.13,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,,7.1,food,False,seed
+ICA Kungälv DC,,,Kungälv,,57.87,11.97,46.39,Wholesale: household goods (FMCG DCs),0.85,warehouse,,43.5,food,False,seed
+PostNord Norrköping terminal,,,Norrköping,,58.59,16.17,52.10,Warehousing and storage,1.0,3pl,,11.9,dry_van,True,seed
+Toyota Material Handling,,,Mjölby,,58.33,15.13,28.22,Lifting and handling equipment,0.75,manufacture,,8.8,dry_van,True,seed
+Saab Linköping,,,Linköping,,58.41,15.68,30.30,,0.5,manufacture,,12.6,dry_van,True,seed
+PostNord Stockholm terminal,,,Stockholm,,59.37,17.97,52.10,Warehousing and storage,1.0,3pl,,21.0,dry_van,True,seed
+DHL Stockholm Västberga,,,Stockholm,,59.3,18.0,52.10,Warehousing and storage,1.0,3pl,,4.4,dry_van,True,seed
+Bring Stockholm,,,Stockholm,,59.35,17.95,52.10,Warehousing and storage,1.0,3pl,,24.5,dry_van,True,seed
+AstraZeneca Södertälje,,,Södertälje,,59.18,17.64,21.20,Pharmaceutical preparations,0.4,manufacture,,3.6,pharma,False,seed
+Gothenburg Port logistics,,,Gothenburg,,57.706,11.97,52.24,Cargo handling,1.0,3pl,,0.0,dry_van,True,seed
+Maersk Gothenburg terminal,,,Gothenburg,,57.7,11.93,52.24,Cargo handling,1.0,3pl,,12.2,dry_van,True,seed
+Stena Line freight terminal,,,Gothenburg,,57.71,11.94,52.29,"Other transport support (forwarders, brokers)",1.0,3pl,,17.4,dry_van,True,seed
+DHL Alingsås,,,Alingsås,,57.93,12.53,52.10,Warehousing and storage,1.0,3pl,,39.5,dry_van,True,seed
