@@ -1,0 +1,21 @@
+company,city,lat,lon,sni_code,facility_type,facility_area_m2,detour_min,freight_type,compatible,volume_weight,charging_node,score
+Elgiganten DC,Jönköping,57.78,14.16,46.43,warehouse,55000,8,dry_van,true,0.95,near,52
+DB Schenker terminal,Jönköping,57.74,14.20,52.10,3pl,42000,6,dry_van,true,1.0,near,62
+PostNord terminal,Jönköping,57.76,14.17,49.41,3pl,18000,7,dry_van,true,0.85,near,44
+Volvo Cars logistics,Gothenburg,57.72,11.97,29.10,manufacture,120000,0,dry_van,true,1.0,origin,90
+SKF warehouse,Gothenburg,57.69,12.02,28.15,warehouse,34000,4,dry_van,true,0.80,origin,55
+Apotea DC,Morgongåva,59.97,16.97,46.46,warehouse,62000,22,dry_van,true,0.90,no,28
+ICA Maxi DC,Västerås,59.61,16.55,46.39,warehouse,48000,19,food,false,0.75,no,0
+Scania parts,Södertälje,59.19,17.63,29.10,manufacture,95000,9,dry_van,true,0.95,no,57
+AstraZeneca logistics,Södertälje,59.21,17.61,20.42,warehouse,28000,11,pharma,false,0.60,no,0
+Catena / Ingelsta,Norrköping,58.57,16.15,52.10,3pl,71000,16,dry_van,true,1.0,yes,52
+Toyota MH,Linköping,58.41,15.62,28.22,manufacture,46000,18,dry_van,true,0.70,no,27
+DHL terminal,Stockholm,59.39,17.95,49.41,3pl,22000,0,dry_van,true,0.85,dest,72
+Oatly warehouse,Landskrona,55.87,12.83,10.51,warehouse,14000,27,food,false,0.65,no,0
+Volvo Trucks spare,Gothenburg,57.70,12.00,29.10,warehouse,31000,3,dry_van,true,0.90,origin,72
+Bring logistics,Eskilstuna,59.37,16.51,52.10,3pl,25000,14,dry_van,true,0.75,no,36
+IKEA supply DC,Eskilstuna,59.36,16.48,46.49,warehouse,88000,15,dry_van,true,0.95,no,52
+Perstorp chemicals,Perstorp,56.13,13.40,20.14,manufacture,9000,29,hazmat,false,0.30,no,0
+Axfood Dagab DC,Gothenburg,57.73,11.98,46.39,warehouse,52000,2,food,false,0.80,origin,0
+Logent 3PL,Alingsås,57.93,12.53,52.29,3pl,19000,12,dry_van,true,0.70,no,33
+H&M returns DC,Stockholm,59.35,17.88,46.41,warehouse,38000,5,dry_van,true,0.85,dest,60
