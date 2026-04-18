@@ -15,6 +15,7 @@ import csv
 import json
 import logging
 import math
+import os
 import time
 from pathlib import Path
 
@@ -38,6 +39,17 @@ OSRM_BASE = "http://router.project-osrm.org/route/v1/driving"
 BBOX = "55.5,11.5,59.5,18.5"  # south,west,north,east
 
 USER_AGENT = "einride-backhaul-scraper/0.1 (hackathon project)"
+
+# Load ABPI_TOKEN from .env file if present
+_env_path = Path(__file__).resolve().parent.parent / ".env"
+if _env_path.exists():
+    for _line in _env_path.read_text().splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith("#") and "=" in _line:
+            _k, _, _v = _line.partition("=")
+            os.environ.setdefault(_k.strip(), _v.strip())
+
+ABPI_TOKEN: str = os.environ.get("ABPI_TOKEN", "")
 
 CSV_COLUMNS = [
     "company_name",
@@ -314,14 +326,51 @@ def _empty_candidate() -> dict:
     return {col: "" for col in CSV_COLUMNS}
 
 
-def _http_get(url: str, params: dict | None = None, timeout: int = 15) -> requests.Response | None:
+def _http_get(
+    url: str,
+    params: dict | None = None,
+    headers: dict | None = None,
+    timeout: int = 15,
+) -> requests.Response | None:
+    hdrs = {"User-Agent": USER_AGENT}
+    if headers:
+        hdrs.update(headers)
     try:
-        resp = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=timeout)
+        resp = requests.get(url, params=params, headers=hdrs, timeout=timeout)
         resp.raise_for_status()
         return resp
     except requests.RequestException as exc:
         log.warning("HTTP GET %s failed: %s", url.split("?")[0], exc)
         return None
+
+
+def _abpi_get(url: str, params: dict | None = None) -> requests.Response | None:
+    """ABPI request with Bearer auth and retry on 429."""
+    hdrs: dict[str, str] = {"User-Agent": USER_AGENT}
+    if ABPI_TOKEN:
+        hdrs["Authorization"] = f"Bearer {ABPI_TOKEN}"
+
+    max_retries = 3
+    for attempt in range(max_retries + 1):
+        try:
+            resp = requests.get(url, params=params, headers=hdrs, timeout=15)
+            if resp.status_code == 429:
+                wait = min(2 ** (attempt + 1), 30)
+                retry_after = resp.headers.get("Retry-After")
+                if retry_after and retry_after.isdigit():
+                    wait = int(retry_after)
+                if attempt < max_retries:
+                    log.info("ABPI 429 — retrying in %ds (attempt %d/%d)", wait, attempt + 1, max_retries)
+                    time.sleep(wait)
+                    continue
+                log.warning("ABPI 429 — exhausted retries for %s", url.split("?")[0])
+                return None
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as exc:
+            log.warning("ABPI GET %s failed: %s", url.split("?")[0], exc)
+            return None
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -434,9 +483,14 @@ def fill_missing_cities(candidates: list[dict], max_calls: int = 30) -> None:
 # ---------------------------------------------------------------------------
 
 
-def enrich_abpi(candidates: list[dict], call_limit: int = 95) -> list[dict]:
+def enrich_abpi(candidates: list[dict]) -> list[dict]:
     """Enrich OSM candidates with company data from ABPI.se."""
+    if not ABPI_TOKEN:
+        log.warning("ABPI_TOKEN not set — skipping ABPI enrichment (set it in .env)")
+        return candidates
+
     calls = 0
+    enriched = 0
     # Prioritise larger facilities (more likely to be valuable).
     order = sorted(
         range(len(candidates)),
@@ -445,17 +499,12 @@ def enrich_abpi(candidates: list[dict], call_limit: int = 95) -> list[dict]:
     )
 
     for idx in order:
-        if calls >= call_limit:
-            log.info("ABPI call limit (%d) reached", call_limit)
-            break
         cand = candidates[idx]
         if cand["source"] != "osm" or not cand["company_name"]:
             continue
-        if cand.get("facility_area_m2", 0) < 5000 and calls > call_limit * 0.7:
-            continue
 
         # Search
-        resp = _http_get(f"{ABPI_BASE}/search", params={"q": cand["company_name"]})
+        resp = _abpi_get(f"{ABPI_BASE}/search", params={"q": cand["company_name"]})
         calls += 1
         if resp is None:
             continue
@@ -472,7 +521,7 @@ def enrich_abpi(candidates: list[dict], call_limit: int = 95) -> list[dict]:
             continue
 
         # Fetch details
-        detail_resp = _http_get(f"{ABPI_BASE}/companies/{org_number}")
+        detail_resp = _abpi_get(f"{ABPI_BASE}/companies/{org_number}")
         calls += 1
         if detail_resp is None:
             continue
@@ -482,17 +531,27 @@ def enrich_abpi(candidates: list[dict], call_limit: int = 95) -> list[dict]:
             continue
 
         cand["org_number"] = org_number
+        enriched += 1
 
-        industry = detail.get("industry", {})
-        if isinstance(industry, dict) and industry.get("code"):
-            code = industry["code"]
-            cand["sni_code"] = code
-            cand["sni_activity"] = get_sni_activity(code)
-            cand["sni_weight"] = get_sni_weight(code)
-            ft = infer_freight_type(code)
+        # SNI from nace_industries (preferred) or industry.code
+        sni_code = ""
+        nace = detail.get("nace_industries", [])
+        if isinstance(nace, list) and nace:
+            sni_code = nace[0].get("code", "")
+        if not sni_code:
+            industry = detail.get("industry", {})
+            if isinstance(industry, dict):
+                sni_code = industry.get("code", "")
+
+        if sni_code:
+            cand["sni_code"] = sni_code
+            cand["sni_activity"] = get_sni_activity(sni_code)
+            cand["sni_weight"] = get_sni_weight(sni_code)
+            ft = infer_freight_type(sni_code)
             cand["freight_type"] = ft
             cand["compatible"] = is_compatible(ft)
 
+        # Address — also grab coordinates if available
         addresses = detail.get("addresses", {})
         visitor = addresses.get("visitor_address", {}) if isinstance(addresses, dict) else {}
         if isinstance(visitor, dict):
@@ -500,9 +559,14 @@ def enrich_abpi(candidates: list[dict], call_limit: int = 95) -> list[dict]:
                 if visitor.get(key):
                     cand[field] = visitor[key]
 
+        coords = detail.get("coordinates", {})
+        if isinstance(coords, dict) and coords.get("lat") and coords.get("lon"):
+            cand["lat"] = round(float(coords["lat"]), 6)
+            cand["lon"] = round(float(coords["lon"]), 6)
+
         time.sleep(0.3)
 
-    log.info("ABPI enrichment done — %d API calls", calls)
+    log.info("ABPI enrichment done — %d API calls, %d companies enriched", calls, enriched)
     return candidates
 
 
@@ -650,10 +714,10 @@ def filter_candidates(candidates: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
-def write_csv(candidates: list[dict], path: str = "candidates_raw.csv") -> None:
-    # path is root of dir / data
-    data_path = Path(path).parent / "data"
-    with open(data_path, "w", newline="", encoding="utf-8") as f:
+def write_csv(candidates: list[dict], path: str = "data/candidates_raw.csv") -> None:
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
         writer.writeheader()
         for cand in candidates:
