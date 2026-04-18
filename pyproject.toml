@@ -5,6 +5,8 @@ description = "Analysis project for empty miles ranking metrics"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+  "openai>=2.32.0",
+  "python-dotenv>=1.2.2",
   "requests>=2.31.0",
 ]
 
