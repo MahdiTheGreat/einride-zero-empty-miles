@@ -1,0 +1,18 @@
+[     139ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:20102
+[     556ms] [ERROR] %o
+
+%s
+
+%s
+ Error: Map container is already initialized.
+    at NewClass._initContainer (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=742b106c:2741:19)
+    at NewClass.initialize (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=742b106c:2031:16)
+    at new NewClass (http://localhost:5173/node_modules/.vite/deps/chunk-QAKWN62Z.js?v=742b106c:185:29)
+    at http://localhost:5173/node_modules/.vite/deps/react-leaflet.js?v=8a008b8e:556:19
+    at commitAttachRef (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:9576:63)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:997:72)
+    at safelyAttachRef (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:9590:11)
+    at reappearLayoutEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:10907:13)
+    at recursivelyTraverseReappearLayoutEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:10986:11)
+    at reappearLayoutEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:10860:13) The above error occurred in the <div> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundaryImpl. @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=bd53f936:7000
+[     557ms] [WARNING] Warning: Error in route match: /results/results @ http://localhost:5173/node_modules/@tanstack/react-router/dist/esm/Match.js?v=742b106c:88

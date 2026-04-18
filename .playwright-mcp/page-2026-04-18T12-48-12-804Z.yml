@@ -1,0 +1,9 @@
+- generic [ref=e57]:
+  - img [ref=e59]
+  - heading "Something went wrong" [level=1] [ref=e61]
+  - paragraph [ref=e62]: An unexpected error occurred. Please try again.
+  - generic [ref=e63]: Map container is already initialized.
+  - generic [ref=e64]:
+    - button "Try again" [ref=e65]
+    - link "Go home" [ref=e66] [cursor=pointer]:
+      - /url: /

@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,24 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Bookmark, BookmarkCheck, Copy, Check, ArrowRight, ExternalLink, RotateCw } from "lucide-react";
 import { FitScore } from "./FitScore";
-import type { Company } from "@/data/mockCompanies";
+import type { Company } from "@/lib/types";
+import { apiGenerateOutreach } from "@/lib/api";
 import { isSaved, toggleSaved, subscribe } from "@/lib/store";
 
 type Tone = "Professional" | "Concise" | "Sustainability-led";
 type Lang = "EN" | "SV";
-
-function adapt(body: string, tone: Tone, lang: Lang) {
-  if (tone === "Concise") {
-    return body.split("\n\n").slice(0, 2).join("\n\n") + (lang === "EN" ? "\n\nWorth a chat?\n\n{Sender}" : "\n\nVärt ett samtal?\n\n{Avsändare}");
-  }
-  if (tone === "Sustainability-led") {
-    const intro = lang === "EN"
-      ? "Reducing Scope 3 emissions on inland transport is one of the highest-leverage moves available right now — and Einride was built to make it operational, not aspirational.\n\n"
-      : "Att minska Scope 3-utsläpp i inrikestransporter är en av de mest hävstångsdrivna åtgärder ni kan ta just nu — och Einride byggdes för att göra det operationellt, inte bara ambitiöst.\n\n";
-    return intro + body;
-  }
-  return body;
-}
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -57,28 +45,36 @@ export function CompanyDetail({
   const [editedSubject, setEditedSubject] = useState("");
   const [editedBody, setEditedBody] = useState("");
 
-  const draft = useMemo(() => {
-    if (!company) return { subject: "", body: "" };
-    const base = lang === "EN" ? company.outreachDraftEN : company.outreachDraftSV;
-    return { subject: base.subject, body: adapt(base.body, tone, lang) };
-  }, [company, tone, lang]);
+  // Fetch outreach from backend when generating
+  const fetchOutreach = () => {
+    if (!company) return;
+    setGenerating(true);
+    apiGenerateOutreach({
+      company_id: company.id,
+      tone,
+      lang,
+    })
+      .then((res) => {
+        setEditedSubject(res.subject);
+        setEditedBody(res.body);
+        setGenerating(false);
+      })
+      .catch(() => {
+        setEditedSubject(`Backhaul opportunity — ${company.name}`);
+        setEditedBody(`Hi there,\n\nWe have backhaul capacity available near ${company.city}.\n\n{Sender}`);
+        setGenerating(false);
+      });
+  };
 
+  // Fetch when outreach panel is opened or tone/lang changes
   useEffect(() => {
-    setEditedSubject(draft.subject);
-    setEditedBody(draft.body);
-  }, [draft.subject, draft.body]);
+    if (showOutreach && company) {
+      fetchOutreach();
+    }
+  }, [showOutreach, tone, lang, company?.id]);
 
   if (!company) return null;
   const saved = isSaved(company.id);
-
-  const regenerate = () => {
-    setGenerating(true);
-    setTimeout(() => {
-      setEditedSubject(draft.subject);
-      setEditedBody(draft.body);
-      setGenerating(false);
-    }, 700);
-  };
 
   const copy = async () => {
     await navigator.clipboard.writeText(`Subject: ${editedSubject}\n\n${editedBody}`);
@@ -252,7 +248,7 @@ export function CompanyDetail({
               </div>
 
               <div className="mt-6 flex items-center justify-between border-t border-border pt-6">
-                <Button variant="ghost" size="sm" onClick={regenerate} disabled={generating}>
+                <Button variant="ghost" size="sm" onClick={fetchOutreach} disabled={generating}>
                   <RotateCw className={`h-3.5 w-3.5 ${generating ? "animate-spin" : ""}`} strokeWidth={1.5} />
                   {generating ? "Regenerating" : "Regenerate"}
                 </Button>

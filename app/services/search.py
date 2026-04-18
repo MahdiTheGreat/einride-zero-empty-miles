@@ -25,7 +25,7 @@ from app.schemas import (
     Route,
     SearchResponse,
 )
-from src.rank_metrics import BackhaulRanker
+from src.rank_metrics import BackhaulRanker, get_sni_weight
 from src.revenue_estimator import estimate_lane_price
 from src.scrape import (
     GOTHENBURG_LAT,
@@ -248,21 +248,61 @@ def build_candidate(row: dict) -> Optional[Candidate]:
     if not charging_node_str:
         charging_node_str = classify_charging_node(lat, lon)
 
-    # Build lead dict for ranker
+    # Build lead dict for ranker (matches score_lead expected keys)
     route_match_score = max(0.0, 1 - (detour_min / 30.0))
+    closed_deals = int(row.get("closed_deals", 0) or row.get("reliability", 0) or 0)
+    sni_weight = float(row.get("sni_weight", 0) or 0) or get_sni_weight(sni_code)
+
+    # Weight estimation: use volume_weight if available, otherwise fall back to
+    # area-based estimate (same logic as rank_metrics.load_scraped_leads_from_csv)
+    if volume_weight > 0:
+        weight_tons = volume_weight * 20
+    else:
+        area_based_tons = max(4.0, min(24.0, area_m2 / 4000.0))
+        weight_tons = area_based_tons * max(0.4, sni_weight)
+
+    # Capacity fit: use volume_weight if available, otherwise estimate from area + SNI
+    if volume_weight > 0:
+        capacity_fit = min(1.0, max(0.0, volume_weight))
+    else:
+        area_capacity = min(area_m2 / 120000.0, 1.0) if area_m2 > 0 else 0.3
+        capacity_fit = min(1.0, (0.6 * area_capacity) + (0.4 * sni_weight))
+
     lead = {
         "company": name,
         "area_m2": area_m2,
-        "weight_tons": volume_weight * 20,
+        "weight_tons": weight_tons,
         "detour_miles": detour_min * 0.62,
-        "route_match_score": route_match_score,
-        "capacity_fit": volume_weight,
+        "detour_min": detour_min,
+        "capacity_fit": capacity_fit,
         "charging_node": charging_node_str,
         "compatible": compatible,
-        "signals": [],
+        "closed_deals": closed_deals,
+        "sni_code": sni_code,
+        "sni_weight": sni_weight,
     }
 
-    rank_result = _ranker.rank_lead(lead)
+    if not compatible:
+        rank_result = {
+            "company": name,
+            "final_score": 0,
+            "co2_saved_kg": 0,
+            "demand_points": 0,
+            "feasibility": 0,
+            "priority": "INCOMPATIBLE",
+        }
+    else:
+        rank_result = _ranker.score_lead(lead)
+        # score_lead doesn't set priority/final_score (those come from rank_leads normalization)
+        # We compute them ourselves for single-candidate scoring
+        raw = rank_result.get("raw_score", 0)
+        if raw >= 70:
+            rank_result["priority"] = "HIGH"
+        elif raw >= 40:
+            rank_result["priority"] = "MEDIUM"
+        else:
+            rank_result["priority"] = "LOW"
+        rank_result["final_score"] = raw
 
     priority_str = rank_result["priority"]
     fit_score = _compute_fit_score(rank_result["final_score"], priority_str)
@@ -278,9 +318,6 @@ def build_candidate(row: dict) -> Optional[Candidate]:
         volume_score=volume_weight,
         detour_min=detour_min,
     )
-
-    # Clamp capacity_fit to [0, 1]
-    capacity_fit = min(1.0, max(0.0, volume_weight))
 
     candidate_id = _slugify(name)
 
@@ -313,7 +350,7 @@ def build_candidate(row: dict) -> Optional[Candidate]:
             route_match_score=round(route_match_score, 4),
         ),
         inputs=RankInputs(
-            weight_tons=round(volume_weight * 20, 1),
+            weight_tons=round(weight_tons, 1),
             capacity_fit=round(capacity_fit, 4),
             charging_node=ChargingNode(charging_node_str) if charging_node_str in ChargingNode.__members__ else ChargingNode.no,
             compatible=compatible,

@@ -1,0 +1,23 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - link "Einride" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img "Einride" [ref=e7]
+        - navigation [ref=e8]:
+          - generic [ref=e9]: Platform
+          - generic [ref=e10]: Live
+          - generic [ref=e12]: Backhaul Copilot
+          - generic [ref=e13]: More
+      - generic [ref=e14]:
+        - link "Saved" [ref=e15] [cursor=pointer]:
+          - /url: /saved
+        - generic [ref=e18]: SYS · OK
+        - generic [ref=e19]: v0.4.2
+        - button "Switch to dark mode" [ref=e20]:
+          - img [ref=e21]
+  - main [ref=e23]:
+    - generic [ref=e24]: Shortlist
+    - heading "Saved prospects" [level=1] [ref=e25]
+    - paragraph [ref=e26]: Loading…

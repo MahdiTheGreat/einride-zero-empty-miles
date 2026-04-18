@@ -1,0 +1,50 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - link "Einride" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img "Einride" [ref=e7]
+        - navigation [ref=e8]:
+          - generic [ref=e9]: Platform
+          - generic [ref=e10]: Live
+          - generic [ref=e12]: Backhaul Copilot
+          - generic [ref=e13]: More
+      - generic [ref=e14]:
+        - link "Saved" [ref=e15] [cursor=pointer]:
+          - /url: /saved
+        - generic [ref=e18]: SYS · OK
+        - generic [ref=e19]: v0.4.2
+        - button "Switch to dark mode" [ref=e20]:
+          - img [ref=e21]
+  - main [ref=e23]:
+    - generic [ref=e24]: AI-assisted prospecting · Internal use
+    - heading "Turn empty miles into new revenue." [level=1] [ref=e26]:
+      - text: Turn empty miles
+      - text: into new revenue.
+    - paragraph [ref=e27]: Enter a planned return route. Backhaul Copilot ranks Swedish shippers most likely to need westbound capacity, explains why, and drafts the first outreach.
+    - generic [ref=e28]:
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]: From
+          - textbox "Gothenburg" [ref=e32]
+        - generic [ref=e33]:
+          - generic [ref=e34]: To · Return destination
+          - textbox "Stockholm" [ref=e35]
+        - generic [ref=e36]:
+          - generic [ref=e37]: Date
+          - textbox [ref=e38]: 2026-04-19
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - generic [ref=e41]: Truck type
+            - combobox [ref=e42]:
+              - img [ref=e43]
+            - combobox [ref=e45]
+          - generic [ref=e46]:
+            - generic [ref=e47]: Capacity
+            - combobox [ref=e48]:
+              - img [ref=e49]
+            - combobox [ref=e51]
+      - button "Find backhaul opportunities" [ref=e53]:
+        - text: Find backhaul opportunities
+        - img

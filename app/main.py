@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 from app.schemas import (
     Candidate,
@@ -25,6 +28,9 @@ from app.services.storage import storage
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 app = FastAPI(title="Backhaul Copilot API", version="1.0.0")
+
+# Path to built frontend assets
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "backhaul-navigator-0e9b3d7c-main" / ".output" / "public"
 
 app.add_middleware(
     CORSMiddleware,
@@ -112,3 +118,23 @@ def api_recent_list() -> RecentSearchesResponse:
 def api_recent_add(req: RecentSearch):
     storage.add_recent_search(req)
     return {"ok": True}
+
+
+# --- Static frontend serving (production) ---
+
+
+if FRONTEND_DIR.exists():
+    # Serve static assets (JS, CSS, images)
+    app.mount("/_build", StaticFiles(directory=str(FRONTEND_DIR / "_build")), name="static-build")
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIR / "assets")), name="static-assets")
+
+    @app.get("/{path:path}")
+    def serve_frontend(path: str):
+        """Serve the SPA — try the exact file first, fall back to index.html."""
+        file = FRONTEND_DIR / path
+        if file.is_file():
+            return FileResponse(str(file))
+        index = FRONTEND_DIR / "index.html"
+        if index.exists():
+            return FileResponse(str(index))
+        raise HTTPException(status_code=404, detail="Not found")

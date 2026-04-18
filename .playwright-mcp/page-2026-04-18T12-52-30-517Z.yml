@@ -1,0 +1,70 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - link "Einride" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - img "Einride" [ref=e7]
+        - navigation [ref=e8]:
+          - generic [ref=e9]: Platform
+          - generic [ref=e10]: Live
+          - generic [ref=e12]: Backhaul Copilot
+          - generic [ref=e13]: More
+      - generic [ref=e14]:
+        - link "Saved" [ref=e15] [cursor=pointer]:
+          - /url: /saved
+        - generic [ref=e18]: SYS · OK
+        - generic [ref=e19]: v0.4.2
+        - button "Switch to dark mode" [ref=e20]:
+          - img [ref=e21]
+  - generic [ref=e23]:
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - generic [ref=e28]:
+          - link "New search" [ref=e29] [cursor=pointer]:
+            - /url: /
+            - img [ref=e30]
+            - text: New search
+          - generic [ref=e32]: Module · Backhaul Copilot
+        - generic [ref=e34]: Return route
+        - heading "Gothenburg → Stockholm" [level=1] [ref=e35]:
+          - generic [ref=e36]: Gothenburg
+          - generic [ref=e37]: →
+          - generic [ref=e38]: Stockholm
+        - generic [ref=e39]:
+          - generic [ref=e40]: 2026-04-19
+          - generic [ref=e41]: ·
+          - generic [ref=e42]: Electric — Class 8
+          - generic [ref=e43]: ·
+          - generic [ref=e44]: 33 pallets
+        - generic [ref=e45]:
+          - img [ref=e46]
+          - generic [ref=e48]: Analysing corridor…
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - img
+          - textbox "Search company, city or industry" [ref=e51]
+        - generic [ref=e52]:
+          - generic [ref=e53]:
+            - generic [ref=e54]: Industry
+            - combobox [ref=e55]:
+              - generic: All
+              - img [ref=e56]
+          - generic [ref=e58]:
+            - generic [ref=e59]: Sustainability
+            - combobox [ref=e60]:
+              - generic: Any
+              - img [ref=e61]
+          - generic [ref=e63]:
+            - generic [ref=e64]: Location
+            - combobox [ref=e65]:
+              - generic: Any
+              - img [ref=e66]
+          - generic [ref=e68]:
+            - generic [ref=e69]:
+              - generic [ref=e70]: Min fit score
+              - generic [ref=e71]: "0"
+            - slider [ref=e75]
+      - paragraph [ref=e82]: Analysing corridor signals
+    - separator [ref=e83]
+    - generic [ref=e87]: Loading map…

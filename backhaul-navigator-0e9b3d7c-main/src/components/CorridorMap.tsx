@@ -1,9 +1,21 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, Polyline, Polygon, CircleMarker, Marker, Tooltip, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { CORRIDOR_LINE, CORRIDOR_POLYGON, STOCKHOLM, GOTHENBURG } from "@/data/warehouses";
 import { useTheme } from "@/hooks/use-theme";
+
+// Patch: react-leaflet + React 19 strict mode causes "Map container is already initialized"
+// because React reuses the DOM element on remount. We patch _initContainer to tolerate this.
+const origInitContainer = (L.Map.prototype as any)._initContainer;
+(L.Map.prototype as any)._initContainer = function (id: any) {
+  const container = typeof id === "string" ? document.getElementById(id) : id;
+  if (container && (container as any)._leaflet_id) {
+    // Already initialized — clear the old state so Leaflet can reinitialize
+    delete (container as any)._leaflet_id;
+  }
+  return origInitContainer.call(this, id);
+};
 
 export type MapItem = {
   id: string;
